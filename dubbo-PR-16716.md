@@ -1,4 +1,4 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [Apache Dubbo](https://github.com/teavamc/bugfix-reports/wiki/dubbo) · [Web edition](https://teavamc.github.io/bugfix-reports/dubbo/16716/)
+[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [Apache Dubbo](https://github.com/teavamc/bugfix-reports/wiki/dubbo)
 
 # When one failed registry export breaks another registry's listener
 
