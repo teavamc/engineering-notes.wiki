@@ -1,4 +1,4 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox) · [Web edition](https://teavamc.github.io/bugfix-reports/opensandbox/3729/)
+[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox)
 
 # A third request after the wake deadline
 
