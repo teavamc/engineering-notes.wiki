@@ -4,6 +4,6 @@
 
 ## 实践笔记
 
-- [Agent 架构演进中的工具调用与执行环境](https://github.com/teavamc/engineering-notes/wiki/agent-infra-localmcp) · 从请求级实例、LocalMCP 到多套 Harness 共存。
+- [SpringAI上构建基于反射的LocalMCP实践与反思](https://github.com/teavamc/engineering-notes/wiki/agent-infra-localmcp) · 记录从注解扫描、按授权装配 ToolCallback 到反射调用 Spring Bean 的实现与取舍。
 
 [全部研究笔记](https://github.com/teavamc/engineering-notes/wiki/Research-Notes)

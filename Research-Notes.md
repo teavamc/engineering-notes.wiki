@@ -4,4 +4,4 @@
 
 ## [Agent Infra](https://github.com/teavamc/engineering-notes/wiki/agent-infra)
 
-- [Agent 架构演进中的工具调用与执行环境](https://github.com/teavamc/engineering-notes/wiki/agent-infra-localmcp)
+- [SpringAI上构建基于反射的LocalMCP实践与反思](https://github.com/teavamc/engineering-notes/wiki/agent-infra-localmcp)
