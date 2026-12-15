@@ -4,7 +4,7 @@ Notes on how agents discover tools, run tasks, and keep a working environment ac
 
 ## Engineering notes
 
-- [Why a second batch could not wake the same DeerFlow goal](https://github.com/teavamc/engineering-notes/wiki/deer-flow-second-wake) — How a tool-only turn changed the next dispatch, and why I replayed both batch completions.
+- [Why a second batch could not wake the same DeerFlow goal](https://github.com/teavamc/engineering-notes/wiki/deer-flow-second-wake) — I traced a passing assertion to a stranded goal, varied seven checkpoint states and tested how replay differs from a new batch.
 - [Why DeerFlow ran the same tool twice after one wake-up](https://github.com/teavamc/engineering-notes/wiki/deer-flow-goal-wakeups) — How a reply from before a batch wait consumed another turn, and how I tested the fix on SQLite and PostgreSQL.
 - [Snapshot Recovery and Retry Eligibility in OpenSandbox](https://github.com/teavamc/engineering-notes/wiki/opensandbox-snapshot-recovery) — How a failed SQLite write could exclude a snapshot from every later scan, with regression tests for two merged fixes.
 - [OpenSandbox Architecture and Internals](https://github.com/teavamc/engineering-notes/wiki/agent-infra-opensandbox) — Tracing a Java request through Kubernetes and execd, then comparing sandbox tools with harness delegation in Spring AI.
