@@ -1,5 +1,7 @@
 # Research Notes
 
-What I’m learning, what I’ve tried, and what I’m still figuring out. Notes are organized by project.
+记录我读源码、做工程和验证想法的过程，也留下一些还没想明白的问题。
 
-No notes yet.
+## [Agent Infra](https://github.com/teavamc/engineering-notes/wiki/agent-infra)
+
+- [我的 Agent 能调 Spring Bean，却没有自己的工作目录](https://github.com/teavamc/engineering-notes/wiki/agent-infra-localmcp)
