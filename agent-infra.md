@@ -4,6 +4,6 @@
 
 ## 实践笔记
 
-- [SpringAI上构建基于反射的LocalMCP实践与反思](https://github.com/teavamc/engineering-notes/wiki/agent-infra-localmcp) · 记录从注解扫描、按授权装配 ToolCallback 到反射调用 Spring Bean 的实现与取舍。
+- [SpringAI上构建基于反射的LocalMCP实践与反思](https://github.com/teavamc/engineering-notes/wiki/agent-infra-localmcp) · 从反射调用 Spring Bean 出发，讨论工具发现、跨进程授权与多套 Harness 下的工作区归属。
 
 [全部研究笔记](https://github.com/teavamc/engineering-notes/wiki/Research-Notes)
