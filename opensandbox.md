@@ -20,6 +20,7 @@ As agents run longer tasks, the interesting question is less whether a sandbox c
 
 ## Contribution reports
 
+- 2026-12-15 · [#3758 — Graceful shutdown could leave a sandbox running after shrink](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3758)
 - 2026-12-15 · [#3753 — A cancelled cleanup left an empty pool and a live record](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3753)
 - 2026-12-15 · [#3752 — A sandbox state the CLI could display but could not filter](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3752)
 - 2026-12-15 · [#3751 — A metrics warning broke JSON lines and quietly changed a YAML sample](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3751)
