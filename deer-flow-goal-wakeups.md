@@ -60,11 +60,13 @@ I also tried adding the marker to the revision before #9345. Both database cases
 
 For a positive control, I let the agent write a new assistant reply and returned a satisfied verdict. The goal reached `achieved` with one allowance spent. Replaying the same dispatch did not add another turn. These are controlled outcomes with a local model stub. They tell me which branch ran, not how often a live model will choose it.
 
+[Totoro-qaq repeated the tool-only case](https://github.com/bytedance/deer-flow/pull/9348#pullrequestreview-6353796343) on SQLite and PostgreSQL 17.11. The tool ran once, the evaluator saw no stale reply and the wake-up spent one allowance. Replaying the event returned the same run. That last check takes us back to the first question. The worker can recognize a repeated wake-up and still need a separate check for which turn owns the reply.
+
 ## A second question about time
 
 A separate review of [#9346](https://github.com/bytedance/deer-flow/pull/9346) raised a related question. If I retry one failed prerequisite, should a worker poll decide whether its dependents run too?
 
-With A failed and B waiting for A, an immediate retry could reset A before the worker had recorded B’s failure. If A succeeded, B could run. Waiting for a poll first left B failed. I proposed [recording both failures in one transaction](https://github.com/bytedance/deer-flow/commit/03521b6e58d0372be362d5d21774a4dade107444) when A exhausts its retries.
+With A failed and B waiting for A, an immediate retry could reset A before the worker had recorded B’s failure. If A succeeded, B could run. Waiting for a poll first left B failed. The [merged fix](https://github.com/bytedance/deer-flow/commit/1bc37bd1ccfcda0979b876401c533656cbd7295d) records both failures in one transaction when A exhausts its retries.
 
 [Totoro-qaq pointed out a limit](https://github.com/bytedance/deer-flow/pull/9346#pullrequestreview-6353185323) that a clean database would miss. An older Gateway could already have saved a paused batch with A failed and B pending. The new transaction cannot change the past.
 
@@ -80,4 +82,6 @@ I now put a recognizable string in the previous assistant reply and keep the new
 
 That last control matters. A worker that never evaluates anything would pass the tool-only test. It would also fail to recognize the fresh answer that completes the goal.
 
-For the exact regression cases, see [the batch wake-up tests](https://github.com/bytedance/deer-flow/blob/159701abcc38583a8bc8220c8fe5a1fd30540e0e/backend/tests/test_batch_followup_host.py#L523-L575) and [the prerequisite retry tests](https://github.com/bytedance/deer-flow/blob/03521b6e58d0372be362d5d21774a4dade107444/backend/tests/test_batch_dependencies.py#L123-L146). As of December 15, 2026, #9345 had merged. The batch retry and wake-up changes described here were still under review.
+For the exact regression cases, see [the batch wake-up tests](https://github.com/bytedance/deer-flow/blob/159701abcc38583a8bc8220c8fe5a1fd30540e0e/backend/tests/test_batch_followup_host.py#L523-L575) and [the prerequisite retry tests](https://github.com/bytedance/deer-flow/blob/03521b6e58d0372be362d5d21774a4dade107444/backend/tests/test_batch_dependencies.py#L123-L146).
+
+**Revision status on December 15, 2026.** [#9345](https://github.com/bytedance/deer-flow/pull/9345) and [#9346](https://github.com/bytedance/deer-flow/pull/9346) had merged. The one-call batch wake-up result above is from [#9348](https://github.com/bytedance/deer-flow/pull/9348), which was still awaiting approval.
