@@ -1,6 +1,8 @@
 # Apache Dubbo
 
-[teavamc · Report archive](https://github.com/teavamc/bugfix-reports)
+[All reports](https://github.com/teavamc/bugfix-reports/wiki)
+
+An RPC framework for building and running Java microservices.
 
 [Upstream repository](https://github.com/apache/dubbo)
 
