@@ -1,4 +1,4 @@
-# 我的 Agent 能调 Spring Bean，却没有自己的工作目录
+# Agent 架构演进中的工具调用与执行环境
 
 做 Agent Infra 时，我碰到过一件挺幽默的事。
 

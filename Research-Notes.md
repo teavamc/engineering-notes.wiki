@@ -4,4 +4,4 @@
 
 ## [Agent Infra](https://github.com/teavamc/engineering-notes/wiki/agent-infra)
 
-- [我的 Agent 能调 Spring Bean，却没有自己的工作目录](https://github.com/teavamc/engineering-notes/wiki/agent-infra-localmcp)
+- [Agent 架构演进中的工具调用与执行环境](https://github.com/teavamc/engineering-notes/wiki/agent-infra-localmcp)
