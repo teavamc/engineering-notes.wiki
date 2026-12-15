@@ -1,4 +1,4 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox) · [Web edition](https://teavamc.github.io/bugfix-reports/opensandbox/3730/)
+[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox)
 
 # Why the snapshot repository only imported in a warm interpreter
 
