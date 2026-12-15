@@ -4,6 +4,7 @@ I write about the systems I work on, the source code I read, and the questions I
 
 ## [Agent Infra](https://github.com/teavamc/engineering-notes/wiki/agent-infra)
 
+- [Why a second batch could not wake the same DeerFlow goal](https://github.com/teavamc/engineering-notes/wiki/deer-flow-second-wake)
 - [Why DeerFlow ran the same tool twice after one wake-up](https://github.com/teavamc/engineering-notes/wiki/deer-flow-goal-wakeups)
 - [Snapshot Recovery and Retry Eligibility in OpenSandbox](https://github.com/teavamc/engineering-notes/wiki/opensandbox-snapshot-recovery)
 - [OpenSandbox Architecture and Internals](https://github.com/teavamc/engineering-notes/wiki/agent-infra-opensandbox)
