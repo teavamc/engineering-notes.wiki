@@ -1,4 +1,4 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox) · [Web edition](https://teavamc.github.io/bugfix-reports/opensandbox/3728/)
+[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox)
 
 # A committed snapshot that stayed in Creating
 
