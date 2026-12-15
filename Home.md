@@ -1,7 +1,9 @@
 # Bugfix reports
 
-I document the bugs I find in open source, how I reproduce them and what I change. Each report follows one pull request.
+I write about bugs I find in open source, how I reproduce them and the patches I submit.
 
-## OpenSandbox
+[Read the archive](https://teavamc.github.io/bugfix-reports/) · [GitHub Wiki](https://github.com/teavamc/bugfix-reports/wiki)
 
-[PR #3726](https://github.com/opensandbox-group/OpenSandbox/pull/3726) · Keeping snapshot recovery retryable after a metadata write fails.
+## [OpenSandbox](https://teavamc.github.io/bugfix-reports/opensandbox/)
+
+- 2026-12-15 · [#3726 — When a database lock turns a ready snapshot into a failed one](https://github.com/teavamc/bugfix-reports/wiki/opensandbox-PR-3726)
