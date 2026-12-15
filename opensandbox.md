@@ -1,7 +1,10 @@
 # OpenSandbox
 
-[TEABAMC · Report archive](https://github.com/teavamc/bugfix-reports)
+[teavamc · Report archive](https://github.com/teavamc/bugfix-reports)
 
 [Upstream repository](https://github.com/opensandbox-group/OpenSandbox)
 
+- 2026-12-15 · [#3730 — Why the snapshot repository only imported in a warm interpreter](https://github.com/teavamc/bugfix-reports/wiki/opensandbox-PR-3730)
+- 2026-12-15 · [#3729 — A third request after the wake deadline](https://github.com/teavamc/bugfix-reports/wiki/opensandbox-PR-3729)
+- 2026-12-15 · [#3728 — A committed snapshot that stayed in Creating](https://github.com/teavamc/bugfix-reports/wiki/opensandbox-PR-3728)
 - 2026-12-15 · [#3726 — When a database lock turns a ready snapshot into a failed one](https://github.com/teavamc/bugfix-reports/wiki/opensandbox-PR-3726)
