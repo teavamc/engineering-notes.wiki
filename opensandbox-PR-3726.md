@@ -2,9 +2,19 @@
 
 # When a database lock turns a ready snapshot into a failed one
 
+By [TEABAMC](https://github.com/teavamc/bugfix-reports)
+
 OpenSandbox · 2026-12-15 · [PR #3726](https://github.com/opensandbox-group/OpenSandbox/pull/3726)
 
 I found a way for OpenSandbox to lose track of a usable snapshot. The runtime reported that the image was ready. SQLite briefly refused a write. When the lock cleared, the service saved the wrong result, and even a restart left the snapshot marked as failed.
+
+## Before the fix
+
+One successful snapshot could disappear from recovery after a single failed database write. The catalog showed a terminal error, so future scans had no reason to check that image again.
+
+![Before the fix, a blocked Ready write led to a successful Failed write and a skipped scan. After the fix the row stayed Creating until the next scan saved Ready.](https://raw.githubusercontent.com/teavamc/bugfix-reports/main/docs/figures/3726.svg)
+
+*Figure 1. I released the SQLite lock immediately after the first write failed. Only the error handler changed between the two runs.*
 
 ## The second write
 
@@ -26,7 +36,7 @@ I used the real SQLite repository and a stub runtime that reported a ready image
 
 For the deletion case I injected an error in the repository’s delete method. That let me count calls to the runtime separately from attempts to remove the row.
 
-## What I changed
+## After the fix
 
 I removed the fallback call to `_complete_snapshot` from the per-row exception handler. The service logs the exception, keeps the last persisted state and continues with the next row. A failure reported by the runtime still takes the normal completion path.
 
