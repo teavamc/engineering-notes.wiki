@@ -1,9 +1,9 @@
 # Agent Infra
 
-我从自己做过的系统出发，研究 Agent 如何获得工具、管理工作环境和执行任务。
+Notes on how agents discover tools, run tasks, and keep a working environment across requests.
 
-## 实践笔记
+## Engineering notes
 
-- [SpringAI上构建基于反射的LocalMCP实践与反思](https://github.com/teavamc/engineering-notes/wiki/agent-infra-localmcp) · 从反射调用 Spring Bean 出发，讨论工具发现、跨进程授权与多套 Harness 下的工作区归属。
+- [Building LocalMCP with Java Reflection and Spring AI](https://github.com/teavamc/engineering-notes/wiki/agent-infra-localmcp) — How I exposed Spring beans as tools and what changed when a second harness needed to call them.
 
-[全部研究笔记](https://github.com/teavamc/engineering-notes/wiki/Research-Notes)
+[All research notes](https://github.com/teavamc/engineering-notes/wiki/Research-Notes)

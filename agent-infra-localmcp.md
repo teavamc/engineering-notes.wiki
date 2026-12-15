@@ -1,180 +1,180 @@
-# SpringAI上构建基于反射的LocalMCP实践与反思
+# Building LocalMCP with Java Reflection and Spring AI
 
-在 SOFAAI 上做 Agent Infra 时，我把 Agent 的生命周期缩短到了一次请求。请求进来，读取 AgentConfig，按需构建 AgentInstance，执行结束后释放实例。这样做省去了为每个 Agent 单独管理服务端进程的成本。
+I could throw away an agent after every request because almost everything it needed was already running.
 
-有一部分对象的生命周期没有跟着变短。Agent 和业务代码仍在同一个 JVM 里，共享 Spring 的 ApplicationContext。每次重建 Agent 时，容器里已经有一批可以直接复用的业务 Bean。我的工作是从中选出允许当前 Agent 使用的方法，让模型知道怎么调，再把调用交还给 Spring 容器里的对象执行。
+I was working on SOFAAI, an internal framework built on Spring AI. Our original design treated an agent as a service with a process to manage. I wanted a cheaper way to create one. When a request came in, I loaded its `AgentConfig`, assembled an `AgentInstance`, ran it, and let the instance go.
 
-我把这套机制叫作 LocalMCP。回头看，整个实现里最短的一步是反射调用。真正影响后续扩展的是三个决定：工具定义从哪里来，哪些工具能进入本次请求，以及谁代表用户执行方法。
+The Spring application stayed up. Its `ApplicationContext` already held the beans that implemented our business logic. I needed a way to select a few methods for the current agent, tell the model how to call them, and run each call under the right identity.
 
-我后来发现，**Agent 实例之所以能做得这么轻，是因为它可以借用一个比自己活得久得多的运行环境。** 当我开始把部分页面迁到 Codex CLI，这笔账就得重新算了。Java 侧能复用的东西，换成沙箱里的另一个 Harness，究竟还能带走多少？
+I called the result **LocalMCP**. Invoking a method through reflection turned out to be the shortest part of the design. The harder decisions concerned what to register at startup, what to bind per request, and what to resolve only when the model actually called a tool.
 
-## 从 Bean 方法到工具定义
+Later, I moved some pages to Codex CLI. That gave me a useful test of the design. How much of LocalMCP could another harness reuse once it no longer shared my JVM?
 
-我用了两个注解。类上的 `@LocalMcp` 定义一组工具的命名空间，方法上的 `@LocalMcpTool` 标记可注册的工具。每个带类级注解的 Bean 对应一个 Server，`serverCode` 取类的全限定名。
+## One method, two representations
 
-同一个方法在这套设计里有两种表示。
+I used two annotations. A bean marked with `@LocalMcp` defines a namespace. Within that namespace, `@LocalMcpTool` marks the methods available for registration. I used the fully qualified class name as the namespace identifier, `serverCode`.
 
-![带注解的 Bean 方法对模型表现为名称、描述和输入结构，对执行器表现为容器中的 Bean 和反射调用目标](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/infra-method.png)
+![An annotated method provides a tool definition for the model and an invocation target inside the JVM.](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/localmcp-gray-method-1620x712.png)
 
-模型需要的是 `name`、`description` 和 `inputSchema`。执行器需要知道该调用哪个 Bean 的哪个方法。前一份信息可以序列化、存进数据库，后一份最终要回到运行中的 Spring 容器才能执行。
+The model needs a name, a description, and an input schema. The executor needs a method it can invoke on an actual Spring bean. I can serialize the first representation and put it in a catalog. Resolving the second requires a running application.
 
-这里的 Server 只是我借用的命名。按 [MCP 的架构定义](https://modelcontextprotocol.io/specification/latest/architecture)，Server 是协议角色，一个进程可以承载多个 Server。LocalMCP 的本地调用没有 MCP Client 参与，也不经过初始化握手、工具枚举和调用的 JSON-RPC 交互。更准确地说，我做的是一个进程内能力注册表。
+The name LocalMCP has caused some confusion. I borrowed the terms *server* and *tool* from MCP. In the [MCP architecture](https://modelcontextprotocol.io/specification/latest/architecture), a server is a protocol role. A single process can host several servers. My local path has no MCP client, initialization handshake, or JSON-RPC exchange for listing and calling tools.
 
-这个区别直接影响管理面的语义。停用一个 LocalMCP Server，改变的是数据库中的可用状态。Spring 容器里的 Bean 仍然存在。
+That distinction matters operationally. Disabling a LocalMCP “server” changes an availability flag in the database. The bean stays in the application context. What I built was an in-process tool registry.
 
-## 启动时注册，请求时装配，调用时绑定身份
+## Three decisions at three different times
 
-工具定义、授权范围和调用身份的变化频率不同。我把它们分别放在三个时机处理。
+Tool definitions change with a release. The set of available tools depends on the request. The identity used to execute a method belongs to an individual call. Keeping these decisions separate let me reuse the same beans across short-lived agents.
 
-![应用启动时扫描注解并写入目录，请求到达时按授权构建回调，单次直调时注入身份并反射调用](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/infra-local.png)
+![Startup updates the catalog, each request binds authorized callbacks, and each direct invocation sets and clears the caller identity.](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/localmcp-gray-local-1620x846.png)
 
-### 启动时，代码决定工具定义
+### Startup determines what exists
 
-`LocalMcpScanner` 解析类和方法上的注解，随后由 `LocalMcpRegistry.registerSmart` 把元数据写入数据库。扫描过程还要处理定义迁移和孤儿记录清理，让目录随代码发布更新。
+`LocalMcpScanner` reads class and method annotations. Then `LocalMcpRegistry.registerSmart` updates the database catalog. Startup reconciliation also handles definition migrations and removes orphaned entries.
 
-既然能从代码里拿到定义，为什么还要落库？因为管理面要查询和启停工具，请求进来时也要按授权范围查目录。我希望这些操作有统一的查询入口，同时避免同一个方法在代码和页面上各维护一份签名。
+Why persist definitions I can already read from code? The administration UI needs to find and enable or disable tools. Request handling needs to look up tools within an authorized scope. Both can query the catalog without giving anyone a second place to edit a method signature.
 
-| 信息 | 由谁决定 | 什么时候变化 |
+| Information | Owner | When it changes |
 | --- | --- | --- |
-| 工具定义和方法实现 | 代码与注解 | 代码发布时 |
-| 目录中的工具元数据 | 启动扫描生成 | 扫描结果写入时 |
-| 启停状态 | 管理面 | 管理操作发生时 |
-| 当前 Agent 可用的工具 | 数字人和技能的授权范围 | 请求装配时解析 |
+| Tool contract and implementation | Java code and annotations | A release |
+| Searchable metadata | Startup scanner | Catalog reconciliation |
+| Enabled status | Administration UI | An operator changes it |
+| Tools available to an agent | Grants for the agent persona and its skills | Resolved per request |
 
-这个选择有代价。多实例启动扫描时，版本号和乐观锁能帮助处理并发写入，却不能保证所有运行实例在同一时刻加载了同一版代码。目录里存在一条记录，也不能单凭这条记录断定每个 JVM 都能执行对应的方法。
+Optimistic locking helps with concurrent catalog updates. It cannot make every JVM load the same release at the same instant. A catalog entry alone gives me no guarantee that every running instance can execute the corresponding method.
 
-我用类全限定名做 `serverCode`，在这里也付出了一点代价。对扫描器来说，类名天然可得。对授权目录来说，这个名字同时承担了标识一项业务能力的职责。改包名在 Java 里只是重构，到了目录里却可能表现为旧条目消失、新条目出现。迁移检测和孤儿清理得先分清这两种情况，否则光看新旧记录的差集，无法判断一条授权关系该跟着迁移还是终止。
+Using the class name as `serverCode` also made a Java refactor visible to the authorization system. A package rename can look like one tool namespace disappearing and another appearing. A diff can tell me which entries changed. It cannot tell me whether the grants attached to the old name should follow the new one.
 
-这让我对“代码是唯一事实源”加了个限定。代码能回答当前版本**声明了什么**。它不能单独回答某个用户**还能用什么**，也不该替管理面决定一项能力是否继续开放。
+That puts a limit on what I mean by *code is the source of truth*. Code tells me what a release declares. Operators and authorization policies still decide which capabilities remain available and to whom.
 
-### 请求时，只装配授权范围内的回调
+### A request determines what the model sees
 
-`AgentCapabilityCatalog.loadLocal` 先从数据库读取授权范围内的 `serverCode` 和工具，解析出当前请求的 `toolsScope`。接下来，`ToolCallbackLoader` 按类型分发。本地和远端工具各走自己的加载路径，加载失败时不会跨类型回退。
+`AgentCapabilityCatalog.loadLocal` reads the authorized server codes and tools for the request. Once the scope is resolved, `ToolCallbackLoader` dispatches by tool type. A failed local lookup does not silently fall back to a remote tool, or vice versa.
 
-本地路径由 `LocalMcpCallbackLoader` 构建 `LocalMcpToolCallback`。我选的 Spring AI 扩展点是 [ToolCallback](https://docs.spring.io/spring-ai/reference/api/tools.html)。它恰好把前面说的两种表示放在同一个接口里。
+On the local path, `LocalMcpCallbackLoader` builds a `LocalMcpToolCallback`. Spring AI’s [ToolCallback](https://docs.spring.io/spring-ai/reference/api/tools.html) interface gave me a place to bring the two representations of a method together.
 
-| 接口方法 | 在 LocalMCP 里的职责 |
+| Method | Responsibility in LocalMCP |
 | --- | --- |
-| `getToolDefinition()` | 提供工具名、描述和输入结构，供模型选择工具并组织参数 |
-| `call(input, toolContext)` | 取得本次调用身份，按执行策略分发，返回工具结果 |
+| `getToolDefinition()` | Describe the operation and its inputs to the model. |
+| `call(input, toolContext)` | Resolve the caller, dispatch according to the execution policy, and return the result. |
 
-最后，`ReActExecutionPreparer` 通过 `withToolCallbacks(...)` 把回调交给 SOFAAI 的 ReAct 循环。LocalMCP、远端 MCP、知识工具和 Sandbox 工具可以进入同一份回调列表。我不需要为每种工具改一遍 ChatModel。
+`ReActExecutionPreparer` passes the callbacks to SOFAAI’s ReAct loop through `withToolCallbacks(...)`. Local methods, remote MCP tools, knowledge retrieval, and sandbox tools can all appear in the same list. I could add a new tool provider without changing the chat model.
 
-这里的顺序很重要。我先决定本次请求能用哪些工具，再向模型提供相应的定义。至于方法执行时代表哪个用户，仍要等到实际调用时处理。
+The order matters. I resolve the scope before I build the callbacks. The model gets definitions for the tools selected for this request. I still need to establish who is calling when one of those tools actually runs.
 
-### 调用时，反射执行已注册的方法
+### A call determines whose identity to use
 
-进入 `call(input, toolContext)` 后，回调从 `ToolContext` 或 `McpRequestContext` 中取得 `AgentInvocationContext`，将本次调用的用户和数字人身份写入线程上下文，再按 `executionPolicy` 选择 `DIRECT` 或 `SANDBOX`。这里沿着我最初做 LocalMCP 的 `DIRECT` 路径往下看。
+The callback obtains an `AgentInvocationContext` from `ToolContext` or `McpRequestContext`. It puts the user and persona identities into thread-local context and dispatches according to `executionPolicy`, which distinguishes `DIRECT` and `SANDBOX`.
 
-`LocalMcpExecutor` 在当前 JVM 内反射调用对应的 Bean 方法。模型给出工具调用的输入，能够调用哪些方法已经由注解注册和请求装配限定。执行结束后，回调在 `finally` 中清理本次写入的身份信息。
+On the direct path, `LocalMcpExecutor` invokes the registered bean method through reflection. The model supplies arguments. The registry and callback binding determine the target. A `finally` block clears the identity even if the method throws. The next request to use that thread could belong to a different user.
 
-我把身份放到单次调用里，有一个很实际的理由。Bean 可以在多个请求间复用，调用它的用户却会变化。方法属于哪个 Bean，和这次方法调用代表谁，是两个生命周期不同的问题。线程复用时，异常路径上的清理和正常返回时一样重要。
+This avoids a network round trip and MCP message encoding for local dispatch. There is still input parsing, and the business method itself may make remote calls.
 
-这条路径省掉的是本地工具分发中的网络往返和 MCP 协议编解码。工具输入仍需解析，业务方法内部也可能发起远程调用。
+### Reflection and Spring proxies
 
-### 反射调用时，我关心的是哪个对象收到调用
+One detail worth checking is which object actually receives the call. The class carrying the annotation, the declaring class of the reflected `Method`, and the runtime type of the bean may differ.
 
-这里还藏着一个 Spring 特有的问题。扫描时看到注解的类、反射得到的 `Method`、容器最终交给执行器的 Bean，三者不一定对应同一个运行时类型。
+A JDK dynamic proxy exposes interfaces. A method declared on the implementation class cannot be invoked directly on a proxy that only implements the interface. Unwrapping the target to make reflection work can bypass transaction advice or other interceptors.
 
-以 Spring 的代理机制来看，JDK 动态代理暴露的是接口。实现类上声明的 `Method` 不能直接拿来对一个只实现了该接口的代理对象做 `invoke`。反过来，为了方便反射而直接取出目标对象，又可能绕开原本由代理承载的事务或其他拦截逻辑。方法确实执行了，并不意味着这次调用和应用平时通过 Spring 调用它的语义相同。
+I would verify two things independently. Can the scanner find the declaration on the target class? Can the executor invoke the corresponding method on the object Spring supplies while preserving the expected advice?
 
-所以我会把这里拆成两个独立的验证点：扫描阶段能否从目标类读到正确的声明，执行阶段能否在容器提供的对象上调用对应方法并保留预期的拦截行为。Spring 的 [AopUtils.selectInvocableMethod](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/aop/support/AopUtils.html#selectInvocableMethod(java.lang.reflect.Method,java.lang.Class)) 处理的就是方法与可调用类型的匹配。这是我回看设计时会检查的边界，本文没有对具体代理类型做实测。
+Spring’s [AopUtils.selectInvocableMethod](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/aop/support/AopUtils.html#selectInvocableMethod(java.lang.reflect.Method,java.lang.Class)) addresses the method matching part. I have not verified each proxy type here.
 
-## 走出 JVM，哪些能力还能复用
+## Calling LocalMCP from another process
 
-后来部分页面改走 Codex CLI，我开始从另一个 Harness 的角度重新看这套设计。即使把 Skill 说明和工具 Schema 都交给沙箱里的 Harness，它仍然拿不到原来 JVM 中的 Bean 引用。原先让我快速接入业务的条件，恰好也是这套执行方式的边界。
+When I started using Codex CLI for some pages, I could carry over the skill instructions and tool schemas. I could not hand a harness in a sandbox a reference to a bean inside the original JVM.
 
-我为 LocalMCP 做了一层 MCP 网关，向外提供 `list`、`discover`、`describe` 和 `invoke`。外部 MCP Client 可以通过这组接口发现和调用本地能力。下图比较的是两条可用的调用路径，不代表所有页面都已接入网关。
+I built an MCP gateway exposing `list`, `discover`, `describe`, and `invoke`. An external MCP client can use those operations to find and call local tools. The diagram shows the two available paths. It makes no assumption about which pages have adopted the gateway.
 
-![同一 JVM 内由 ToolCallback 进入本地执行器，外部 MCP Client 则通过 MCP 网关访问本地业务能力](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/infra-gateway.png)
+![The direct path uses a ToolCallback and a local executor. The external path reaches local tools through an MCP gateway.](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/localmcp-gray-gateway-1620x705.png)
 
-网关改变了外部调用者访问能力的方式。工具依然由应用代码定义，目录依然由应用启动扫描生成。它解决了外部 Client 如何访问这个应用的问题，跨应用的能力发现和元数据治理依旧需要单独考虑。
+Business methods still live in the application. Annotations still define them, and startup scanning still maintains the catalog. The gateway gives another process an entry point into this application. Discovery across applications and ownership of metadata remain separate problems.
 
-### 网关调用中的授权与可观测性
+### What an invocation log can hide
 
-本地直调时，`ToolCallbackLoader` 已经替我做过一次选择。模型只能从装配好的工具定义里挑选。网关把一部分选择推迟到了运行时，模型选中 `invoke`，再通过参数指定真正要执行的目标。对最外层的 Function Calling 来说，调用的是同一个工具，实际触达的业务方法却可能不同。
+With direct binding, the callback already points to a business operation. With a gateway, the model selects `invoke` and identifies the business operation in its arguments. A log full of successful and failed calls to `invoke` tells me very little about the underlying methods.
 
-这会直接改变我对授权和观测的要求。
+That changes what I would check at each boundary.
 
-| 要回答的问题 | 直接绑定业务工具 | 通过网关间接调用 |
+| Question | Direct binding | Gateway |
 | --- | --- | --- |
-| 这次能发现什么？ | 检查装配后的工具集合 | 检查发现和描述接口返回的范围 |
-| 这次能执行什么？ | 检查回调绑定的目标及其授权 | 将调用身份、目标工具和当前授权重新对齐 |
-| 哪个业务方法执行失败？ | 从回调映射回目标方法 | 仅记录 `invoke` 不够，还要关联实际目标和失败阶段 |
+| What can the caller discover? | Inspect the bound callbacks. | Check what discovery and description return. |
+| What can the caller execute? | Check the bound target and its authorization. | Resolve the target and check it against the caller’s current grants. |
+| What failed? | Map the callback to its method. | Record the resolved target and the stage that failed. |
 
-这里最容易漏掉的是，允许使用网关和允许执行网关背后的某个方法，是两项不同的决定。把身份写进当前线程，只解决了同一条本地调用链里如何传递身份。外部 Harness 没有这份上下文，网关还得确认谁在委托调用、这次委托覆盖哪些能力。上表是我用来审视两条路径的标准，不能据此推断网关已经完成全部校验。
+Permission to use the gateway and permission to execute a particular business method are separate decisions. Thread-local state carries an identity inside the JVM. An external client needs a way to establish who delegated the call and what that delegation covers. These are review criteria, not a claim that every gateway check is complete.
 
-如果以后还要给 CLI 暴露同一批能力，我更愿意让 CLI 复用这套调用入口。Skill 可以保存业务步骤和使用约定，CLI 负责把命令转换成调用，Java 侧继续解析目标并执行。这样就能单独讨论哪种入口适合哪个 Harness，无需为每个入口复制一套业务实现。CLI 这条路径目前只是构想。
+If I expose the same capabilities through a CLI, I would reuse this invocation path. A skill could describe the business procedure, the CLI could translate commands into calls, and the Java application would retain ownership of execution. That CLI adapter is still a design option.
 
-## 工具发现也是上下文工程
+## Tool discovery as context engineering
 
-一开始我注意到的是网关让外部进程能调到 Bean。再往下看，`discover` 和 `describe` 还让我有机会改变工具定义进入模型上下文的时机。
+The gateway also gave me a choice about **when to put tool definitions into the model’s context**.
 
-![直接绑定时推理前提供业务工具定义，按需发现时模型先看到网关入口，再获取具体工具描述](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/infra-discovery.png)
+![Direct binding supplies schemas before inference. Gateway discovery lets the model request descriptions during a run.](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/localmcp-gray-discovery-1620x705.png)
 
-直接装配时，授权范围也在决定模型首轮要阅读多少工具描述。这个集合足够小时，模型一次就能看到工具之间的差别、参数约束和使用条件。再加一次搜索和一次描述查询，反倒可能让它多走几步。
+With direct binding, the authorization scope influences how much the model reads on its first turn. For a small set of tools, seeing all their descriptions and argument constraints together can make selection easier. Searching and fetching descriptions would add work.
 
-当授权集合很大，而一次任务只会用到很少一部分工具时，我才更想尝试按需披露。这里有个容易忽略的前提：**模型必须在读到完整描述之前，就拥有足够的信息判断该找什么。** 如果两项能力的区别藏在参数约束里，发现阶段又只给了名字，那么省下的输入可能会以反复查询甚至选错工具的形式还回来。
+For a large set where each run uses only a few tools, progressive disclosure looks more attractive. There is a catch. The model has to know what to search for *before* it reads the full descriptions. If two tools differ mainly in their parameter constraints, a list of names may hide precisely the information needed to choose between them.
 
-这也是为什么我不会只比较首轮 Token。要验证这件事，我会固定模型、任务和授权集合，分别记录：
+I would compare the strategies using the same model, tasks, and grants. I would measure three things.
 
-- 首轮工具定义占用的输入，以及整个 Run 的累计输入。发现结果和后续描述也要算进去。
-- 从用户发出请求到第一次正确业务调用的耗时，分开统计模型轮次和网关请求次数。
-- 最终任务是否完成。失败时区分没有发现目标、选错工具、参数不匹配和业务执行失败。
+- **Context cost.** Count the initial tool definitions and cumulative input across the run, including discovery results and descriptions.
+- **Time to the first correct business call.** Count model turns separately from gateway requests.
+- **Task outcome.** Distinguish failure to find a tool, choosing the wrong one, invalid arguments, and execution errors.
 
-这里提出的是验证思路，尚无对照数据。它也不必只测两个极端。可以让高频工具直接进入回调列表，其他已授权工具按需发现。这里要分别控制两个集合：**用户获准使用的工具集合，以及模型这一轮需要看到的工具集合。** 前者由授权决定，后者才有优化上下文的余地。
+I do not have comparative measurements yet. A third option is to bind frequently used tools directly and let the model discover the rest. The important distinction is between the tools a user **may use** and the tools the model **needs to see on this turn**. I can optimize the latter without expanding the former.
 
-## 业务工具与通用计算环境的能力边界
+## Business tools and a working environment
 
-从 Spring AI 的角度看，我已经能把本地方法、远端服务、知识检索和 Sandbox 放进同一份回调列表。可我真正想要的是为当前 Agent 划出一个工作目录，让它能走 CLI，自己组织文件、脚本和中间结果。继续注册 Bean 并不会自然长出这样一个环境。
+Even with all those beans available, my agent still felt constrained. I wanted it to have a working directory, run commands, and decide how to organize scripts and intermediate results.
 
-这里有两种很不同的扩展方式。注册一个业务方法，我在发布代码时就确定了操作的语义和参数。给 Agent 一个有明确权限边界的 Workspace 和 Shell，它可以在执行过程中组合命令、写下脚本，再利用上一步的输出决定下一步。Shell 也可以包成一个 `ToolCallback`。所以单看接口，两套能力没有区别。看谁决定操作的组合方式、结果留在哪里，差别就很大了。
+When I register a Java method, I decide what the operation means and what arguments it accepts before I ship it. With a shell and a workspace, the agent can compose commands at runtime, save a script, inspect its output, and use that output to choose the next step. Both can fit behind a `ToolCallback`. The interface tells me little about how much freedom the agent has to combine operations.
 
-Workspace 还会改变上下文的组织方式。工具把结果完整送回模型，下一轮就要处理这些内容。结果保存在文件里时，模型可以先拿到路径和摘要，需要时再读相关部分。代价是后续执行必须能找回同一份文件，知道它属于哪次任务、是否仍然有效。把内容移出上下文窗口之后，引用和生命周期就变成了运行环境的职责。
+A workspace also changes how I manage context. A tool can return a path and a summary, leaving the model to read only the relevant parts of the file. That saves context only if a later step can locate the same file, identify the run that produced it, and decide whether it is still valid.
 
-这就是我说 Spring AI 在这段实践里更像上下文工程的原因。它给了我组织工具定义、接收调用、返回结果的接口，SOFAAI 的 ReAct 循环也能驱动多轮执行。可我真正要交给 Harness 的，还有管理工作现场、观察命令结果、处理长任务中断和决定如何继续。这些能力无法从一个统一的回调签名里推出来。
+This is why much of my work with Spring AI felt like context engineering. I was deciding what the model could see and how observations came back. SOFAAI’s ReAct loop could drive multiple turns. I still needed a harness to manage working state, observe processes, and decide how to resume interrupted work.
 
-## 从按需调用 Sandbox 到多套 Harness
+## Where the agent loop runs
 
-我最初的构想是保留 Java 侧的 Agent Loop，需要时调用 Runtime Cloud Sandbox。这样做对 LocalMCP 很友好，原来的 Bean 和调用身份都留在进程内。难点在另一侧：一条命令结束以后，谁保留它的工作目录？请求已经释放，进程还在跑，下一次请求怎么重新关联？
+My first idea was to keep the loop in Java and call Runtime Cloud Sandbox on demand. LocalMCP would keep its existing access to beans and caller context. The Java side would also have to decide when to allocate an environment, how long to keep it, and how a later request could reconnect to a running process.
 
-这里要把两个问题分开。回调里的 `executionPolicy` 决定一次工具调用按哪条路径执行。整个 Agent Loop 由谁驱动、工作现场由谁接管，则是另一个层次的选择。看到 `SANDBOX` 这个分支，推不出整个 Agent 已经跑进沙箱。
+There are two independent decisions here. The callback’s `executionPolicy` routes one tool invocation. The harness owns the loop that decides what happens next. Seeing `SANDBOX` in the first decision tells me very little about the second.
 
-后来我让部分页面走 [Codex CLI](https://github.com/openai/codex)，其他页面继续走 SOFAAI。实际落地到这里，已经有多套 Harness 在工作了。下面是我用来比较这几种选择的维度。
+I eventually moved some pages to [Codex CLI](https://github.com/openai/codex) and kept others on SOFAAI. That left the product with more than one harness.
 
-| 设计 | 我能直接复用的部分 | 还要处理的边界 |
+| Approach | What I could reuse | What I still had to decide |
 | --- | --- | --- |
-| SOFAAI 在 JVM 中直接调 Bean | 业务实现、Spring 容器、调用上下文 | 文件与进程没有天然的任务归属 |
-| Java 循环按需调用云端 Sandbox，最初的构想 | 本地工具链和原有 ReAct 循环 | Java 侧要协调环境分配、命令反馈和现场恢复 |
-| 部分页面改用 Codex CLI，已经采用 | 现成的命令、文件操作和执行循环 | 要重新考虑业务工具入口、身份传递和产物归属 |
+| Direct calls in SOFAAI | Spring beans and caller context | Which task owns files and processes? |
+| Cloud sandbox called from Java, my initial proposal | Local tools and the ReAct loop | How should Java schedule environments and recover working state? |
+| Codex CLI on selected pages | Its execution loop, shell, and file operations | How should it reach business tools, carry identity, and return artifacts? |
 
-如果要为两套 Harness 抽出一层公共接口，我会先看外部调用者必须知道什么：任务交给了谁，结果和产物在哪里，取消请求能否传达，哪些任务支持恢复。至于具体使用多少轮推理、如何压缩上下文、什么时候读文件，我暂时看不到把它们强行统一的收益。
+If I add a common interface across harnesses, I would start with what callers need to know. Which harness accepted the run? Where are its results? Can I cancel it? What can I resume? I see less value in forcing both loops to make identical decisions about context compaction, file reads, or the number of model turns.
 
-## uid + agentId 应该标识什么
+## What should a user and agent ID identify?
 
-考虑过按需分配的调度开销之后，我更倾向于一个用户和一个 Agent 对应一个 Sandbox。这个粒度保留了同一用户再次使用同一 Agent 时的连续性，也比每个请求都从头分配环境更符合我对工作现场的直觉。
+My preference was one sandbox per `uid + agentId`. That gave me a natural unit of continuity when the same user returned to the same agent. It also avoided making every request the unit of environment allocation.
 
-但如果把 `uid + agentId` 当作唯一的关联键，有一个问题需要先想清楚。它能回答“这是谁的工作区”，回答不了“这是哪一次执行”。同一用户同时使用同一个 Agent 时，两次 Run 可以拥有相同的工作区归属，却不应因为这个键相同就共享取消、清理和完成状态。
+But the pair answers “Whose workspace is this?” It cannot answer “Which run is this?” Concurrent runs may share a workspace owner without sharing cancellation, cleanup, or completion state.
 
-所以我还想比较另一种设计。让这个键先标识持久化 Workspace，计算资源在有任务时再租用。
+Another design I want to explore is to key a persistent workspace by that pair and lease compute separately.
 
-![设计构想：两次请求按需获取计算资源，挂载由用户和 Agent 共同标识的同一工作区](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/infra-workspace.png)
+![Proposed design with two sandbox leases attached to one persistent workspace for the same user and agent.](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/localmcp-gray-workspace-1620x832.png)
 
-| 需要延续的内容 | 仅保留 Workspace 是否足够 |
+| State to preserve | Is a persistent directory enough? |
 | --- | --- |
-| 文件、脚本和已写入的产物 | 持久化且能重新定位时可以 |
-| 运行时依赖和环境配置 | 取决于哪些内容写进了持久化目录，哪些需要重建 |
-| 正在执行的进程及内存状态 | 不够，需要保留运行环境或额外的恢复机制 |
-| Agent 上次执行到哪一步 | 目录本身不表达执行进度，还要有可恢复的任务记录 |
+| Files, scripts, and completed artifacts | Yes, if later runs can locate them. |
+| Dependencies and environment settings | Only for what was persisted or can be reconstructed. |
+| Running processes and memory | No. They need a live environment or another recovery mechanism. |
+| Agent progress | Files alone do not define a resume point. The run needs a recoverable record. |
 
-把 Workspace 和 Sandbox 拆开，只对那些可以释放计算资源的间隙有意义。如果要求进程持续运行，空闲判定就不能只看有没有新的用户请求。反过来，长期保留一个 Sandbox 也没有解决并发写入同一目录的问题。到底按 Run 划分临时目录、串行执行，还是允许共享写入，取决于哪些中间结果本来就应该互相可见。这一层我还没有定案。
+Separating storage from compute helps only when compute can actually be released. If processes need to stay alive, a lack of incoming requests is a poor signal for idleness. Keeping a sandbox alive indefinitely still leaves concurrent writes unresolved. Whether to isolate temporary files by run, serialize work, or allow shared writes depends on which intermediate results should be visible across runs. I have left that decision open.
 
-## 回看这次设计
+## Two kinds of reuse
 
-LocalMCP 最初解决的是一个非常具体的问题：在已有的 Spring 应用里，怎样让一个按请求创建的 Agent 复用长期存在的业务对象。反射让我能在运行时把调用落到 Bean 方法上，`ToolCallback` 让我可以按本次授权重新组合这些方法。这个组合至今仍然解释得通。
+LocalMCP let me build a short-lived agent around long-lived business objects. Reflection resolved the call inside the JVM. Spring AI callbacks let me assemble a different set of operations for each request.
 
-后来我发现，这个设计里有两种方向相反的复用。**同一个 Bean 能被很多次请求复用，因为每次调用都可以重新带入身份。一个 Workspace 值得被后续请求复用，恰恰是因为上一次执行改变了它。**
+The contrast with a workspace is what stayed with me. **I can reuse a bean across requests because I can supply a fresh identity on every call. I want to reuse a workspace precisely because the previous run changed it.**
 
-前者要求我在调用结束时清理不该残留的状态，后者要求我保留下一次执行还要用的状态。把两者都注册成工具很容易，决定哪部分应该留下、由谁持有、何时释放，才是我从 LocalMCP 走到多套 Harness 之后，仍然需要回答的问题。
+For the bean, I have to clear the state that must never leak into the next call. For the workspace, I have to keep the state the next run will need. Both can sit behind a tool interface. Deciding what survives, who owns it, and when to release it is the part the interface leaves to me.
 
-[返回 Agent Infra](https://github.com/teavamc/engineering-notes/wiki/agent-infra)
+[Back to Agent Infra](https://github.com/teavamc/engineering-notes/wiki/agent-infra)
