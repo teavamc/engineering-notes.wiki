@@ -1,4 +1,4 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox) · [Web edition](https://teavamc.github.io/bugfix-reports/opensandbox/3726/)
+[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox)
 
 # When a database lock turns a ready snapshot into a failed one
 
