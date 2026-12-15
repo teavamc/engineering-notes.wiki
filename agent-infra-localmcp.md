@@ -14,7 +14,7 @@ Later, I moved some pages to Codex CLI. That gave me a useful test of the design
 
 I used two annotations. A bean marked with `@LocalMcp` defines a namespace. Within that namespace, `@LocalMcpTool` marks the methods available for registration. I used the fully qualified class name as the namespace identifier, `serverCode`.
 
-![An annotated method provides a tool definition for the model and an invocation target inside the JVM.](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/localmcp-gray-method-1620x712.png)
+![A callback exposes a serializable schema to the model and binds execution to a Spring bean in the JVM.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/localmcp-binding-960x530.svg)
 
 The model needs a name, a description, and an input schema. The executor needs a method it can invoke on an actual Spring bean. I can serialize the first representation and put it in a catalog. Resolving the second requires a running application.
 
@@ -26,7 +26,7 @@ That distinction matters operationally. Disabling a LocalMCP “server” change
 
 Tool definitions change with a release. The set of available tools depends on the request. The identity used to execute a method belongs to an individual call. Keeping these decisions separate let me reuse the same beans across short-lived agents.
 
-![Startup updates the catalog, each request binds authorized callbacks, and each direct invocation sets and clears the caller identity.](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/localmcp-gray-local-1620x846.png)
+![Startup scans beans and updates the catalog. Each request binds authorized tools. Each direct call sets and clears the caller identity.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/localmcp-sequence-960x986.svg)
 
 ### Startup determines what exists
 
@@ -86,7 +86,7 @@ When I started using Codex CLI for some pages, I could carry over the skill inst
 
 I built an MCP gateway exposing `list`, `discover`, `describe`, and `invoke`. An external MCP client can use those operations to find and call local tools. The diagram shows the two available paths. It makes no assumption about which pages have adopted the gateway.
 
-![The direct path uses a ToolCallback and a local executor. The external path reaches local tools through an MCP gateway.](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/localmcp-gray-gateway-1620x705.png)
+![A local callback reaches a bean in process. An external harness uses an MCP gateway that resolves the requested target in the Java application.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/localmcp-gateway-960x573.svg)
 
 Business methods still live in the application. Annotations still define them, and startup scanning still maintains the catalog. The gateway gives another process an entry point into this application. Discovery across applications and ownership of metadata remain separate problems.
 
@@ -110,7 +110,7 @@ If I expose the same capabilities through a CLI, I would reuse this invocation p
 
 The gateway also gave me a choice about **when to put tool definitions into the model’s context**.
 
-![Direct binding supplies schemas before inference. Gateway discovery lets the model request descriptions during a run.](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/localmcp-gray-discovery-1620x705.png)
+![Direct binding supplies scoped schemas before inference. Discovery defers the target schema until the model requests it.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/localmcp-discovery-960x522.svg)
 
 With direct binding, the authorization scope influences how much the model reads on its first turn. For a small set of tools, seeing all their descriptions and argument constraints together can make selection easier. Searching and fetching descriptions would add work.
 
@@ -158,7 +158,7 @@ But the pair answers “Whose workspace is this?” It cannot answer “Which ru
 
 Another design I want to explore is to key a persistent workspace by that pair and lease compute separately.
 
-![Proposed design with two sandbox leases attached to one persistent workspace for the same user and agent.](https://raw.githubusercontent.com/wiki/teavamc/engineering-notes/images/localmcp-gray-workspace-1620x832.png)
+![Proposed design with independent run state and sandbox leases sharing a persistent workspace. Files can survive lease release but process memory cannot.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/localmcp-workspace-960x550.svg)
 
 | State to preserve | Is a persistent directory enough? |
 | --- | --- |
