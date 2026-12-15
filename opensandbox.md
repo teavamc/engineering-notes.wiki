@@ -1,6 +1,8 @@
 # OpenSandbox
 
-[teavamc · Report archive](https://github.com/teavamc/bugfix-reports)
+[All reports](https://github.com/teavamc/bugfix-reports/wiki)
+
+A runtime for running AI agent code in isolated environments.
 
 [Upstream repository](https://github.com/opensandbox-group/OpenSandbox)
 
