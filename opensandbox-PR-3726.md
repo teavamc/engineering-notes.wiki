@@ -1,10 +1,12 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox)
+[All reports](https://github.com/teavamc/engineering-notes/wiki) · [OpenSandbox](https://github.com/teavamc/engineering-notes/wiki/opensandbox)
 
 # When a database lock turns a ready snapshot into a failed one
 
-By [teavamc](https://github.com/teavamc/bugfix-reports)
+By [teavamc](https://github.com/teavamc/engineering-notes)
 
 OpenSandbox · 2026-12-15 · [PR #3726](https://github.com/opensandbox-group/OpenSandbox/pull/3726)
+
+**Merged on 2026-12-15** · [OpenSandbox main at `10daf76`](https://github.com/opensandbox-group/OpenSandbox/commit/10daf76c68c7655af08bbac5f97d3817604a364d)
 
 I found a way for OpenSandbox to lose track of a usable snapshot. The runtime reported that the image was ready. SQLite briefly refused a write. When the lock cleared, the service saved the wrong result, and even a restart left the snapshot marked as failed.
 
@@ -12,7 +14,7 @@ I found a way for OpenSandbox to lose track of a usable snapshot. The runtime re
 
 One successful snapshot could disappear from recovery after a single failed database write. The catalog showed a terminal error, so future scans had no reason to check that image again.
 
-![Before the fix, a blocked Ready write led to a successful Failed write and a skipped scan. After the fix the row stayed Creating until the next scan saved Ready.](https://raw.githubusercontent.com/teavamc/bugfix-reports/main/docs/figures/3726.svg)
+![Before the fix, a blocked Ready write led to a successful Failed write and a skipped scan. After the fix the row stayed Creating until the next scan saved Ready.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/3726.svg)
 
 *Figure 1. I released the SQLite lock immediately after the first write failed. Only the error handler changed between the two runs.*
 
@@ -69,4 +71,4 @@ On Windows, I ran the snapshot suites on Python 3.10 and 3.12. Each run had 239 
 
 The patch leaves unfinished rows available for the next scan. Deployments that scan only at startup may need another restart. It does not repair records already marked `Failed` or add retries to the normal snapshot creation worker.
 
-[Review the proposed change](https://github.com/opensandbox-group/OpenSandbox/pull/3726/files) · [Check current review and merge status](https://github.com/opensandbox-group/OpenSandbox/pull/3726)
+[View the merged change](https://github.com/opensandbox-group/OpenSandbox/pull/3726/files) · [PR discussion](https://github.com/opensandbox-group/OpenSandbox/pull/3726)

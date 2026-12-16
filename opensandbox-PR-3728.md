@@ -1,10 +1,12 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox)
+[All reports](https://github.com/teavamc/engineering-notes/wiki) · [OpenSandbox](https://github.com/teavamc/engineering-notes/wiki/opensandbox)
 
 # A committed snapshot that stayed in Creating
 
-By [teavamc](https://github.com/teavamc/bugfix-reports)
+By [teavamc](https://github.com/teavamc/engineering-notes)
 
 OpenSandbox · 2026-12-15 · [PR #3728](https://github.com/opensandbox-group/OpenSandbox/pull/3728)
+
+**Merged on 2026-12-16** · [OpenSandbox main at `7d75aec`](https://github.com/opensandbox-group/OpenSandbox/commit/7d75aec758d479beaaeefb17f9c44656ab513182)
 
 I found this while checking the limits of [my earlier recovery patch](https://github.com/opensandbox-group/OpenSandbox/pull/3726). This time I kept the service running. The worker had finished and the runtime could find the image, yet the catalog still told me to wait.
 
@@ -12,7 +14,7 @@ I found this while checking the limits of [my earlier recovery patch](https://gi
 
 The worker committed an image, then failed to save the result. The service removed the worker from its in-flight set. Reads skipped the runtime because Docker has no status watch. Three detail reads and a list read all returned `Creating`. A delete raised HTTP 409 at the service layer. Reopening the service let its startup scan find the image.
 
-![The worker finishes once. A locked database prevents the catalog update. A read used to return Creating and now saves the worker result.](https://raw.githubusercontent.com/teavamc/bugfix-reports/main/docs/figures/3728.svg)
+![The worker finishes once. A locked database prevents the catalog update. A read used to return Creating and now saves the worker result.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/3728.svg)
 
 *Figure 1. I held the writer lock through worker completion and released it before the first read.*
 
@@ -30,4 +32,4 @@ In the same lock experiment, all three detail reads and the list returned `Ready
 
 Five regression cases failed on the baseline and passed with my patch. I ran the snapshot suites on Windows with Python 3.12. I saw 241 passes and 22 skips. I did not run a live Docker daemon. The pending results belong to the service process. They survive a failed write in that process, and the existing startup recovery path still handles restarts. The buffer holds up to 1,024 entries. Overflow defers the oldest entry to startup recovery.
 
-[Baseline 139b4c6](https://github.com/opensandbox-group/OpenSandbox/commit/139b4c6e662e5fc58e04d4776ff5c083dcc39b9e) · [Tested patch caf9aa3](https://github.com/teavamc/OpenSandbox/commit/caf9aa3df284cefdd110969b831353da1eba89eb) · [Review PR #3728](https://github.com/opensandbox-group/OpenSandbox/pull/3728)
+[Baseline 139b4c6](https://github.com/opensandbox-group/OpenSandbox/commit/139b4c6e662e5fc58e04d4776ff5c083dcc39b9e) · [Tested patch caf9aa3](https://github.com/teavamc/OpenSandbox/commit/caf9aa3df284cefdd110969b831353da1eba89eb) · [Discussion on PR #3728](https://github.com/opensandbox-group/OpenSandbox/pull/3728)

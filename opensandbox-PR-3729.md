@@ -1,10 +1,12 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox)
+[All reports](https://github.com/teavamc/engineering-notes/wiki) · [OpenSandbox](https://github.com/teavamc/engineering-notes/wiki/opensandbox)
 
 # A third request after the wake deadline
 
-By [teavamc](https://github.com/teavamc/bugfix-reports)
+By [teavamc](https://github.com/teavamc/engineering-notes)
 
 OpenSandbox · 2026-12-15 · [PR #3729](https://github.com/opensandbox-group/OpenSandbox/pull/3729)
+
+**Merged on 2026-12-16** · [OpenSandbox main at `946e715`](https://github.com/opensandbox-group/OpenSandbox/commit/946e7155cc26722335c8c89d7016237e70166ac6)
 
 I followed a [Go SDK fix](https://github.com/opensandbox-group/OpenSandbox/pull/2611) into the Python transports. The question was simple. With only 100 ms to wake a sandbox, would Python still wait a full second to send another request?
 
@@ -12,7 +14,7 @@ I followed a [Go SDK fix](https://github.com/opensandbox-group/OpenSandbox/pull/
 
 I sent a GET through the SDK. My HTTPX test transport returned a marked `503` with `Retry-After: 0`, followed by an ordinary `502`. The third response was a synthetic `200` that let me detect an extra dispatch. Both transports reached it.
 
-![The configured 100 ms budget ends before all four original third requests, measured at 406, 406, 1000 and 1016 ms. The patch sends no third request.](https://raw.githubusercontent.com/teavamc/bugfix-reports/main/docs/figures/3729.svg)
+![The configured 100 ms budget ends before all four original third requests, measured at 406, 406, 1000 and 1016 ms. The patch sends no third request.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/3729.svg)
 
 *Figure 1. I measured elapsed time at dispatch using a monotonic clock. The vertical rule marks the configured deadline.*
 
@@ -45,4 +47,4 @@ The synchronous and asynchronous probes stopped at the `502` in all four over-bu
 
 Eight new cases failed on the baseline. All 144 focused retry tests passed with my first patch. Four additional tests failed on that patch and passed after the follow-up. I covered synchronous and asynchronous calls with both buffered and streaming responses. All 164 tests across the six retry test files passed. The full Windows SDK run had 1,354 passes and 13 failures that I reproduced on the original revision. Twelve required `/bin/sh` and one involved a separate connection-readiness deadline. I used HTTPX test responses and did not run a live gateway. The deadline check applies before dispatch. An established response stream can still outlast that budget.
 
-[Baseline 139b4c6](https://github.com/opensandbox-group/OpenSandbox/commit/139b4c6e662e5fc58e04d4776ff5c083dcc39b9e) · [First patch 6432ebe](https://github.com/teavamc/OpenSandbox/commit/6432ebeedd162325d27d1ecba733cac007e6a3d3) · [Follow-up 722fc4c](https://github.com/teavamc/OpenSandbox/commit/722fc4c1b877a0f74d5f016f086f56938398b399) · [Review PR #3729](https://github.com/opensandbox-group/OpenSandbox/pull/3729)
+[Baseline 139b4c6](https://github.com/opensandbox-group/OpenSandbox/commit/139b4c6e662e5fc58e04d4776ff5c083dcc39b9e) · [First patch 6432ebe](https://github.com/teavamc/OpenSandbox/commit/6432ebeedd162325d27d1ecba733cac007e6a3d3) · [Follow-up 722fc4c](https://github.com/teavamc/OpenSandbox/commit/722fc4c1b877a0f74d5f016f086f56938398b399) · [Discussion on PR #3729](https://github.com/opensandbox-group/OpenSandbox/pull/3729)
