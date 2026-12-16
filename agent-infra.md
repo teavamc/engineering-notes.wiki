@@ -4,6 +4,7 @@ Notes on how agents discover tools, run tasks, and keep a working environment ac
 
 ## Engineering notes
 
+- [How one blank line changed a Hermes lesson probe verdict](https://github.com/teavamc/engineering-notes/wiki/hermes-redundant-lessons) — I trace two missing calls and test how a repeated lesson can hide a regression.
 - [How a winning Hermes skill broke the next evaluation](https://github.com/teavamc/engineering-notes/wiki/hermes-lesson-probe-writeback) — I replay a winning rewrite and count what two lesson probes actually remove.
 - [How does Hermes know a skill got better?](https://github.com/teavamc/engineering-notes/wiki/hermes-skill-evidence) — I save an unchanged skill, watch it escape archival and follow the evidence into a paired evaluation.
 - [Hermes changed the skill. Who tells the next turn?](https://github.com/teavamc/engineering-notes/wiki/hermes-skill-visibility) — I follow a saved lesson into a running conversation and test when the model needs a correction.
