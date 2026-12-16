@@ -4,6 +4,8 @@ I write about the systems I work on, the source code I read, and the questions I
 
 ## [Distributed Systems](https://github.com/teavamc/engineering-notes/wiki/distributed-systems)
 
+- [Five Dubbo approvals in seventeen seconds, and two releases I nearly skipped](https://github.com/teavamc/engineering-notes/wiki/dubbo-earthchen-diary)
+- [Why Dubbo reported a connection failure after both invokers were ready](https://github.com/teavamc/engineering-notes/wiki/dubbo-xds-fixture)
 - [Why two unrelated Dubbo PRs failed at line 141](https://github.com/teavamc/engineering-notes/wiki/dubbo-xds-line-141)
 - [Why two Dubbo registrations held three exporter references](https://github.com/teavamc/engineering-notes/wiki/dubbo-exporter-lifetime)
 
