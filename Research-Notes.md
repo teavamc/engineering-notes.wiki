@@ -2,6 +2,10 @@
 
 I write about the systems I work on, the source code I read, and the questions I still have.
 
+## [Distributed Systems](https://github.com/teavamc/engineering-notes/wiki/distributed-systems)
+
+- [Why two Dubbo registrations held three exporter references](https://github.com/teavamc/engineering-notes/wiki/dubbo-exporter-lifetime)
+
 ## [Agent Infra](https://github.com/teavamc/engineering-notes/wiki/agent-infra)
 
 - [Why a second batch could not wake the same DeerFlow goal](https://github.com/teavamc/engineering-notes/wiki/deer-flow-second-wake)
