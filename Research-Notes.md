@@ -4,6 +4,7 @@ I write about the systems I work on, the source code I read, and the questions I
 
 ## [Distributed Systems](https://github.com/teavamc/engineering-notes/wiki/distributed-systems)
 
+- [Why two unrelated Dubbo PRs failed at line 141](https://github.com/teavamc/engineering-notes/wiki/dubbo-xds-line-141)
 - [Why two Dubbo registrations held three exporter references](https://github.com/teavamc/engineering-notes/wiki/dubbo-exporter-lifetime)
 
 ## [Agent Infra](https://github.com/teavamc/engineering-notes/wiki/agent-infra)
