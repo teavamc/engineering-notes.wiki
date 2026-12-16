@@ -4,6 +4,7 @@ Notes on how agents discover tools, run tasks, and keep a working environment ac
 
 ## Engineering notes
 
+- [From LocalMCP to Dubbo: Can a local tool call a remote service?](https://github.com/teavamc/engineering-notes/wiki/dubbo-agent-tools) — I invoke a Spring-injected proxy across two JVMs and ask how much of an existing service an agent can reuse.
 - [How one blank line changed a Hermes lesson probe verdict](https://github.com/teavamc/engineering-notes/wiki/hermes-redundant-lessons) — I trace two missing calls and test how a repeated lesson can hide a regression.
 - [How a winning Hermes skill broke the next evaluation](https://github.com/teavamc/engineering-notes/wiki/hermes-lesson-probe-writeback) — I replay a winning rewrite and count what two lesson probes actually remove.
 - [How does Hermes know a skill got better?](https://github.com/teavamc/engineering-notes/wiki/hermes-skill-evidence) — I save an unchanged skill, watch it escape archival and follow the evidence into a paired evaluation.
