@@ -8,6 +8,7 @@ I write about the systems I work on, the source code I read, and the questions I
 
 ## [Agent Infra](https://github.com/teavamc/engineering-notes/wiki/agent-infra)
 
+- [How does Hermes know a skill got better?](https://github.com/teavamc/engineering-notes/wiki/hermes-skill-evidence)
 - [Hermes changed the skill. Who tells the next turn?](https://github.com/teavamc/engineering-notes/wiki/hermes-skill-visibility)
 - [What earns an agent another turn?](https://github.com/teavamc/engineering-notes/wiki/agent-loop-evidence)
 - [Why a second batch could not wake the same DeerFlow goal](https://github.com/teavamc/engineering-notes/wiki/deer-flow-second-wake)

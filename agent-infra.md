@@ -4,6 +4,7 @@ Notes on how agents discover tools, run tasks, and keep a working environment ac
 
 ## Engineering notes
 
+- [How does Hermes know a skill got better?](https://github.com/teavamc/engineering-notes/wiki/hermes-skill-evidence) — I save an unchanged skill, watch it escape archival and follow the evidence into a paired evaluation.
 - [Hermes changed the skill. Who tells the next turn?](https://github.com/teavamc/engineering-notes/wiki/hermes-skill-visibility) — I follow a saved lesson into a running conversation and test when the model needs a correction.
 - [What earns an agent another turn?](https://github.com/teavamc/engineering-notes/wiki/agent-loop-evidence) — How I use open source reviews and experiments to decide when an agent should retry, wait or finish.
 - [Why a second batch could not wake the same DeerFlow goal](https://github.com/teavamc/engineering-notes/wiki/deer-flow-second-wake) — I traced a passing assertion to a stranded goal, varied seven checkpoint states and tested how replay differs from a new batch.
