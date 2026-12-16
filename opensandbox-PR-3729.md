@@ -2,9 +2,7 @@
 
 # A third request after the wake deadline
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-OpenSandbox · 2026-12-15 · [PR #3729](https://github.com/opensandbox-group/OpenSandbox/pull/3729)
+[PR #3729](https://github.com/opensandbox-group/OpenSandbox/pull/3729) · OpenSandbox · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 **Merged on 2026-12-16** · [OpenSandbox main at `946e715`](https://github.com/opensandbox-group/OpenSandbox/commit/946e7155cc26722335c8c89d7016237e70166ac6)
 

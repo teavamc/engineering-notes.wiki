@@ -2,9 +2,7 @@
 
 # Two subscribers saw the right chunks and the wrong final answers
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-Spring AI · 2026-12-15 · [PR #7628](https://github.com/spring-projects/spring-ai/pull/7628)
+[PR #7628](https://github.com/spring-projects/spring-ai/pull/7628) · Spring AI · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 I subscribed twice to one aggregated Flux. Each subscriber received its own chunks, yet one completion callback returned text from both answers.
 

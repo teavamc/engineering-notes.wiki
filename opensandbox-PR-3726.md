@@ -2,9 +2,7 @@
 
 # When a database lock turns a ready snapshot into a failed one
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-OpenSandbox · 2026-12-15 · [PR #3726](https://github.com/opensandbox-group/OpenSandbox/pull/3726)
+[PR #3726](https://github.com/opensandbox-group/OpenSandbox/pull/3726) · OpenSandbox · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 **Merged on 2026-12-15** · [OpenSandbox main at `10daf76`](https://github.com/opensandbox-group/OpenSandbox/commit/10daf76c68c7655af08bbac5f97d3817604a364d)
 

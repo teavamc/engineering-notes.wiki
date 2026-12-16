@@ -1,16 +1,14 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox)
+[All reports](https://github.com/teavamc/engineering-notes/wiki) · [OpenSandbox](https://github.com/teavamc/engineering-notes/wiki/opensandbox)
 
 # A sandbox state the CLI could display but could not filter
 
-By [teavamc](https://github.com/teavamc/bugfix-reports)
-
-OpenSandbox · 2026-12-15 · [PR #3752](https://github.com/opensandbox-group/OpenSandbox/pull/3752)
+[PR #3752](https://github.com/opensandbox-group/OpenSandbox/pull/3752) · OpenSandbox · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 I copied `Resuming` from the output of `osb sandbox list` into the same command's `--state` option. The CLI rejected it. The most useful clue was the request count. The server received nothing.
 
 ## Before the fix
 
-![No filter — Both records returned; Paused — One request, one match; Resuming — Rejected locally, no request; Both states — Rejected locally, no request](https://raw.githubusercontent.com/teavamc/bugfix-reports/main/docs/figures/opensandbox-3752-before.svg)
+![No filter — Both records returned; Paused — One request, one match; Resuming — Rejected locally, no request; Both states — Rejected locally, no request](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/opensandbox-3752-before.svg)
 
 *Figure 1. The CLI displays Resuming but rejects both filters that include it. Paused alone reaches the local HTTP fixture.*
 
@@ -42,7 +40,7 @@ The [lifecycle specification](https://github.com/opensandbox-group/OpenSandbox/b
 
 ## After the fix
 
-![No filter — Both records returned; Paused — One request, one match; Resuming — One request, one match; Both states — One request, two matches](https://raw.githubusercontent.com/teavamc/bugfix-reports/main/docs/figures/opensandbox-3752-after.svg)
+![No filter — Both records returned; Paused — One request, one match; Resuming — One request, one match; Both states — One request, two matches](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/opensandbox-3752-after.svg)
 
 *Figure 2. Both filters now reach the same fixture. A single request with two state parameters returns both records, while Paused alone still returns one.*
 

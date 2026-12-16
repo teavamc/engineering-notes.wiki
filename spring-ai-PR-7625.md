@@ -2,9 +2,7 @@
 
 # Why the model never saw a tool call limit error
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-Spring AI · 2026-12-15 · [PR #7625](https://github.com/spring-projects/spring-ai/pull/7625)
+[PR #7625](https://github.com/spring-projects/spring-ai/pull/7625) · Spring AI · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 I asked for a quote and a check. The application displayed `quote OK` even though the check never ran. The full blocking response contained a second generation explaining the limit. The model never received that explanation, and `.content()` exposed only the first result.
 

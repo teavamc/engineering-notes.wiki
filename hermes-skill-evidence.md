@@ -256,3 +256,5 @@ I got eight passes and five failures against my proposed expectations. Three ide
 For Figure 6, I used [a separate two-case probe](https://github.com/teavamc/engineering-notes/blob/57d4f8717760dd2c473a213f92ec72442b3fd884/experiments/hermes/test_local_attribution.py) at [7e19c021](https://github.com/NousResearch/hermes-agent/commit/7e19c0210535bc06fd476b49ef5878409a416901). Copy it to `tests/tools/` and run `scripts/run_tests.sh tests/tools/test_local_attribution.py`. Both cases passed. They exercise real writes and reads, intercept lifecycle hooks locally and compare the projected load fields. I sent no events to Relay and ran no model inference.
 
 For another approach to measuring downstream task outcomes, see the community's [paired evaluation proposal in Hermes #96704](https://github.com/NousResearch/hermes-agent/issues/96704).
+
+[Contribution report · Hermes Agent #170864](https://teavamc.github.io/contributions/hermes-agent-pr-170864/)

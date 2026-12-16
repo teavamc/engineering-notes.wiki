@@ -2,9 +2,7 @@
 
 # A committed snapshot that stayed in Creating
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-OpenSandbox · 2026-12-15 · [PR #3728](https://github.com/opensandbox-group/OpenSandbox/pull/3728)
+[PR #3728](https://github.com/opensandbox-group/OpenSandbox/pull/3728) · OpenSandbox · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 **Merged on 2026-12-16** · [OpenSandbox main at `7d75aec`](https://github.com/opensandbox-group/OpenSandbox/commit/7d75aec758d479beaaeefb17f9c44656ab513182)
 

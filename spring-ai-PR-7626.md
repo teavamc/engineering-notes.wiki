@@ -2,9 +2,7 @@
 
 # A paused tool call lost its payload on the way to memory
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-Spring AI · 2026-12-15 · [PR #7626](https://github.com/spring-projects/spring-ai/pull/7626)
+[PR #7626](https://github.com/spring-projects/spring-ai/pull/7626) · Spring AI · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 The caller received a complete tool call while conversation memory kept only the basic fields. I traced the loss to a second aggregation of the same reply.
 

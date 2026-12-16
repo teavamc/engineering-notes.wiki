@@ -2,9 +2,7 @@
 
 # Why a completed batch ran the status tool twice
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-DeerFlow · 2026-12-15 · [PR #9348](https://github.com/bytedance/deer-flow/pull/9348)
+[PR #9348](https://github.com/bytedance/deer-flow/pull/9348) · DeerFlow · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 I expected one status check when the batch finished. The tool ran twice. When I inspected the evaluator input, the only nonempty assistant reply was `finished:source`. It came from before the wait.
 

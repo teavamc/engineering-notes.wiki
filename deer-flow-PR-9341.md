@@ -2,9 +2,7 @@
 
 # An old assistant reply kept a goal loop running
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-DeerFlow · 2026-12-15 · [PR #9345](https://github.com/bytedance/deer-flow/pull/9345)
+[PR #9345](https://github.com/bytedance/deer-flow/pull/9345) · DeerFlow · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 I watched a direct-return status tool run eight times during automatic goal follow-ups. The current turn had produced no assistant text to evaluate.
 

@@ -2,44 +2,70 @@
 
 How the bug showed up, what changed, and how I checked the fix.
 
-[Source repository](https://github.com/teavamc/bugfix-reports)
+[Source repository](https://github.com/teavamc/engineering-notes)
 
-## [DeerFlow](https://github.com/teavamc/engineering-notes/wiki/deer-flow)
-
-[Upstream repository](https://github.com/bytedance/deer-flow)
-
-- 2026-12-15 · [#9348 — Why a completed batch ran the status tool twice](https://github.com/teavamc/engineering-notes/wiki/deer-flow-PR-9348)
-- 2026-12-15 · [#9346 — A worker poll decided which subagents a manual retry restarted](https://github.com/teavamc/engineering-notes/wiki/deer-flow-PR-9342)
-- 2026-12-15 · [#9345 — An old assistant reply kept a goal loop running](https://github.com/teavamc/engineering-notes/wiki/deer-flow-PR-9341)
-
-## [Deep Agents](https://github.com/teavamc/bugfix-reports/wiki/deepagents)
-
-An agent SDK with tools for searching, reading and editing files across storage backends.
-
-[Upstream repository](https://github.com/langchain-ai/deepagents)
-
-- 2026-12-15 · [How a failed read erased earlier conversation history](https://github.com/teavamc/bugfix-reports/wiki/deepagents-history-read-failure) · Local verification
-- 2026-12-15 · [A one-digit edit breaks a UTF-16LE upload](https://github.com/teavamc/bugfix-reports/wiki/deepagents-state-nul-upload) · Local verification
-
-## [Apache Dubbo](https://github.com/teavamc/bugfix-reports/wiki/dubbo)
+## [Apache Dubbo](https://github.com/teavamc/engineering-notes/wiki/dubbo)
 
 An RPC framework for building and running Java microservices.
 
 [Upstream repository](https://github.com/apache/dubbo)
 
-- 2026-12-15 · [#16721 — When a successful Triple request lost its trace](https://github.com/teavamc/bugfix-reports/wiki/dubbo-PR-16721)
-- 2026-12-15 · [#16716 — When one failed registry export breaks another registry's listener](https://github.com/teavamc/bugfix-reports/wiki/dubbo-PR-16716)
+- 2026-12-16 · [#16731 — Why an empty xDS directory was too early to read the error](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16731)
+- 2026-12-16 · [#16730 — Where a Dubbo MCP array lost its element type](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16730)
+- 2026-12-16 · [#16729 — A tool name outlived its Dubbo service](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16729)
+- 2026-12-15 · [#16721 — When a successful Triple request lost its trace](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16721)
+- 2026-12-15 · [#16716 — When one failed registry export breaks another registry's listener](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16716)
 
-## [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox)
+## [Deep Agents](https://github.com/teavamc/engineering-notes/wiki/deepagents)
+
+An agent SDK with tools for searching, reading and editing files across storage backends.
+
+[Upstream repository](https://github.com/langchain-ai/deepagents)
+
+- 2026-12-15 · [How a failed read erased earlier conversation history](https://github.com/teavamc/engineering-notes/wiki/deepagents-history-read-failure) · Local verification
+- 2026-12-15 · [A one-digit edit breaks a UTF-16LE upload](https://github.com/teavamc/engineering-notes/wiki/deepagents-state-nul-upload) · Local verification
+
+## [DeerFlow](https://github.com/teavamc/engineering-notes/wiki/deer-flow)
+
+A multi-agent harness with goal tracking, background workers and persistent batches.
+
+[Upstream repository](https://github.com/bytedance/deer-flow)
+
+- 2026-12-15 · [#9353 — Why a paused batch could wait forever after a partial result](https://github.com/teavamc/engineering-notes/wiki/deer-flow-PR-9353)
+- 2026-12-15 · [#9348 — Why a completed batch ran the status tool twice](https://github.com/teavamc/engineering-notes/wiki/deer-flow-PR-9348)
+- 2026-12-15 · [#9346 — A worker poll decided which subagents a manual retry restarted](https://github.com/teavamc/engineering-notes/wiki/deer-flow-PR-9342)
+- 2026-12-15 · [#9345 — An old assistant reply kept a goal loop running](https://github.com/teavamc/engineering-notes/wiki/deer-flow-PR-9341)
+
+## [Hermes Agent](https://github.com/teavamc/engineering-notes/wiki/hermes-agent)
+
+An agent runtime with persistent sessions, scheduled work and reusable skills.
+
+[Upstream repository](https://github.com/NousResearch/hermes-agent)
+
+- 2026-12-16 · [#170916 — A rolled-back skill edit still counted as activity](https://github.com/teavamc/engineering-notes/wiki/hermes-agent-PR-170916)
+- 2026-12-16 · [#170877 — When user text became a skill removal notice](https://github.com/teavamc/engineering-notes/wiki/hermes-agent-PR-170877)
+- 2026-12-16 · [#170864 — An identical save reset the Curator activity clock](https://github.com/teavamc/engineering-notes/wiki/hermes-agent-PR-170864)
+- 2026-12-16 · [#170848 — A skill description changed without reaching the next turn](https://github.com/teavamc/engineering-notes/wiki/hermes-agent-PR-170848)
+- 2026-12-16 · [#170836 — How a due loop consumed a parked goal’s wakeup](https://github.com/teavamc/engineering-notes/wiki/hermes-agent-PR-170836)
+
+## [Hermes Agent Self-Evolution](https://github.com/teavamc/engineering-notes/wiki/hermes-agent-self-evolution)
+
+An evaluation and optimization toolkit for improving Hermes skills across runs.
+
+[Upstream repository](https://github.com/NousResearch/hermes-agent-self-evolution)
+
+- 2026-12-16 · [#354 — A winning skill left the next probe without an anchor](https://github.com/teavamc/engineering-notes/wiki/hermes-agent-self-evolution-PR-354)
+
+## [OpenSandbox](https://github.com/teavamc/engineering-notes/wiki/opensandbox)
 
 A runtime for running AI agent code in isolated environments.
 
 [Upstream repository](https://github.com/opensandbox-group/OpenSandbox)
 
 - 2026-12-15 · [#3758 — Graceful shutdown could leave a sandbox running after shrink](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3758)
-- 2026-12-15 · [#3753 — A cancelled cleanup left an empty pool and a live record](https://github.com/teavamc/bugfix-reports/wiki/opensandbox-PR-3753)
-- 2026-12-15 · [#3752 — A sandbox state the CLI could display but could not filter](https://github.com/teavamc/bugfix-reports/wiki/opensandbox-PR-3752)
-- 2026-12-15 · [#3751 — A metrics warning broke JSON lines and quietly changed a YAML sample](https://github.com/teavamc/bugfix-reports/wiki/opensandbox-PR-3751)
+- 2026-12-15 · [#3753 — A cancelled cleanup left an empty pool and a live record](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3753)
+- 2026-12-15 · [#3752 — A sandbox state the CLI could display but could not filter](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3752)
+- 2026-12-15 · [#3751 — A metrics warning broke JSON lines and quietly changed a YAML sample](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3751)
 - 2026-12-15 · [#3730 — Why the snapshot repository only imported in a warm interpreter · Merged](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3730)
 - 2026-12-15 · [#3729 — A third request after the wake deadline · Merged](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3729)
 - 2026-12-15 · [#3728 — A committed snapshot that stayed in Creating · Merged](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3728)

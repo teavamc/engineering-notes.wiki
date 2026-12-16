@@ -1,16 +1,14 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox)
+[All reports](https://github.com/teavamc/engineering-notes/wiki) · [OpenSandbox](https://github.com/teavamc/engineering-notes/wiki/opensandbox)
 
 # A cancelled cleanup left an empty pool and a live record
 
-By [teavamc](https://github.com/teavamc/bugfix-reports)
-
-OpenSandbox · 2026-12-15 · [PR #3753](https://github.com/opensandbox-group/OpenSandbox/pull/3753)
+[PR #3753](https://github.com/opensandbox-group/OpenSandbox/pull/3753) · OpenSandbox · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 I cancelled a serial idle cleanup, then ran it again. The second pass reported zero idle sandboxes. My local HTTP fixture still held the original record and had received no DELETE request.
 
 ## Before the fix
 
-![The store removed one ID, the caller cancelled, and the fixture received no DELETE.](https://raw.githubusercontent.com/teavamc/bugfix-reports/main/docs/figures/opensandbox-idle-cancel-before.svg)
+![The store removed one ID, the caller cancelled, and the fixture received no DELETE.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/opensandbox-idle-cancel-before.svg)
 
 *Figure 1. The idle count fell to zero before the request reached the fixture. An uninterrupted serial call deleted the record.*
 
@@ -29,7 +27,7 @@ Once `try_take_idle()` returns, the pool has removed the ID from the idle store.
 
 ## After the fix
 
-![The same cancellation now allows one DELETE before the caller receives cancellation.](https://raw.githubusercontent.com/teavamc/bugfix-reports/main/docs/figures/opensandbox-idle-cancel-after.svg)
+![The same cancellation now allows one DELETE before the caller receives cancellation.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/opensandbox-idle-cancel-after.svg)
 
 *Figure 2. The same request reached the fixture exactly once. The idle count and retry count stayed at zero, just as before.*
 

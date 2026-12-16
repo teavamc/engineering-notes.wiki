@@ -2,9 +2,7 @@
 
 # A worker poll decided which subagents a manual retry restarted
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-DeerFlow · 2026-12-15 · [PR #9346](https://github.com/bytedance/deer-flow/pull/9346)
+[PR #9346](https://github.com/bytedance/deer-flow/pull/9346) · DeerFlow · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 I retried only the failed prerequisite. If I did it before the next worker poll, two downstream agents could run too. Waiting for a poll kept both stopped.
 

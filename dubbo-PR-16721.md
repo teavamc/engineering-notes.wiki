@@ -2,9 +2,7 @@
 
 # When a successful Triple request lost its trace
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-Apache Dubbo · 2026-12-15 · [PR #16721](https://github.com/apache/dubbo/pull/16721)
+[PR #16721](https://github.com/apache/dubbo/pull/16721) · Apache Dubbo · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 The same Triple request returned a correct response on Spring Boot 3 and 4. On Boot 4, however, the Zipkin receiver saw no server span. The app could still export a span created manually, so the next step was to check whether Dubbo ever started an observation for the request.
 
@@ -54,3 +52,5 @@ The [Java 8 job](https://github.com/apache/dubbo/actions/runs/49492266019/job/15
 | Isolated failing case, second repeat | Passed | Passed |
 
 I saw the same assertion fail on both revisions. That established that the failure could occur before the patch. Three runs per revision cannot establish its frequency or cause. I [shared the result and requested a rerun](https://github.com/apache/dubbo/pull/16721#issuecomment-7738681997).
+
+**CI follow-up.** I reproduced the xDS assertion on an unchanged upstream checkout. [The investigation](https://teavamc.github.io/notes/dubbo-xds-line-141/) led to [a separate test fix in #16731](https://github.com/apache/dubbo/pull/16731).

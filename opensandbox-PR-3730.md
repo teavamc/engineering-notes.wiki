@@ -2,9 +2,7 @@
 
 # Why the snapshot repository only imported in a warm interpreter
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-OpenSandbox · 2026-12-15 · [PR #3730](https://github.com/opensandbox-group/OpenSandbox/pull/3730)
+[PR #3730](https://github.com/opensandbox-group/OpenSandbox/pull/3730) · OpenSandbox · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 **Merged on 2026-12-15** · [OpenSandbox main at `32b7f87`](https://github.com/opensandbox-group/OpenSandbox/commit/32b7f878f360f64f4e334bcc6eb4a788810067c6)
 

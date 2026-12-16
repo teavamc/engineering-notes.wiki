@@ -1,16 +1,14 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [OpenSandbox](https://github.com/teavamc/bugfix-reports/wiki/opensandbox)
+[All reports](https://github.com/teavamc/engineering-notes/wiki) · [OpenSandbox](https://github.com/teavamc/engineering-notes/wiki/opensandbox)
 
 # A metrics warning broke JSON lines and quietly changed a YAML sample
 
-By [teavamc](https://github.com/teavamc/bugfix-reports)
-
-OpenSandbox · 2026-12-15 · [PR #3751](https://github.com/opensandbox-group/OpenSandbox/pull/3751)
+[PR #3751](https://github.com/opensandbox-group/OpenSandbox/pull/3751) · OpenSandbox · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 I sent two valid samples through `osb sandbox metrics --watch` and inserted a single sampling error between them. A JSON reader stopped at the warning. A YAML reader returned two samples, exactly the count I expected. Only a comparison with a clean run showed that the first sample had gained two fields.
 
 ## Before the fix
 
-![JSON lines — Reader fails at the opening brace; YAML — First sample gains two fields; Warning — Written to stdout; Clean input — Two valid samples](https://raw.githubusercontent.com/teavamc/bugfix-reports/main/docs/figures/opensandbox-3751-before.svg)
+![JSON lines — Reader fails at the opening brace; YAML — First sample gains two fields; Warning — Written to stdout; Clean input — Two valid samples](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/opensandbox-3751-before.svg)
 
 *Figure 1. One warning interrupts JSON parsing and adds status and message to the first YAML document. The clean stream still yields two samples.*
 
@@ -50,7 +48,7 @@ osb --domain "$FIXTURE_HOST_PORT" --protocol http sandbox metrics test-box --wat
 
 ## After the fix
 
-![JSON lines — Two valid records; YAML — Two clean documents; Warning — Written to stderr; Clean input — Two valid samples](https://raw.githubusercontent.com/teavamc/bugfix-reports/main/docs/figures/opensandbox-3751-after.svg)
+![JSON lines — Two valid records; YAML — Two clean documents; Warning — Written to stderr; Clean input — Two valid samples](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/opensandbox-3751-after.svg)
 
 *Figure 2. The same warning goes to stderr. Both parsers recover the same two samples as the clean control.*
 

@@ -95,3 +95,5 @@ I used to draw a line from Selection back to Experience and move on. That line t
 For the next agent loop I work on, I want a test that starts where the success message ends. Let the system write the winner. Throw away the in-memory objects. Open the files as the next run would. Try to build the experiment again.
 
 **Can I still ask tomorrow the question that made me trust this change today?**
+
+[Contribution report · Hermes Agent Self-Evolution #354](https://teavamc.github.io/contributions/hermes-agent-self-evolution-pr-354/)

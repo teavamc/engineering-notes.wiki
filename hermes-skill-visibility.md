@@ -151,3 +151,5 @@ This is what I meant by **以战养战** in the last note. I went into an open s
 Leave the conversation open. Teach the agent something. Ask the next question **in that same conversation**.
 
 I used to think the most interesting artifact of a learning loop would be the lesson it wrote. Now I want to see the first decision that lesson changed.
+
+[Contribution report · Hermes Agent #170848](https://teavamc.github.io/contributions/hermes-agent-pr-170848/)

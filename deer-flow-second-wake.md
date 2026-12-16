@@ -173,3 +173,5 @@ python -m pytest -v tests/test_batch_followup_host.py \
 All 18 cases passed locally, nine per database. The graph and evaluator were scripted. The batch service, database operations, Gateway dispatch and worker ran in the test harness. The results establish the decisions taken for these inputs. They say nothing about how often a live model ends a turn after submitting work.
 
 *On December 15, 2026, [#9345](https://github.com/bytedance/deer-flow/pull/9345) and [#9346](https://github.com/bytedance/deer-flow/pull/9346) had merged. [#9348](https://github.com/bytedance/deer-flow/pull/9348) was still under review.*
+
+[Contribution report · DeerFlow #9353](https://teavamc.github.io/contributions/deer-flow-pr-9353/)

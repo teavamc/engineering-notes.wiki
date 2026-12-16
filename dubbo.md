@@ -1,10 +1,13 @@
 # Apache Dubbo
 
-[All reports](https://github.com/teavamc/bugfix-reports/wiki)
+[All reports](https://github.com/teavamc/engineering-notes/wiki)
 
 An RPC framework for building and running Java microservices.
 
 [Upstream repository](https://github.com/apache/dubbo)
 
-- 2026-12-15 · [#16721 — When a successful Triple request lost its trace](https://github.com/teavamc/bugfix-reports/wiki/dubbo-PR-16721)
-- 2026-12-15 · [#16716 — When one failed registry export breaks another registry's listener](https://github.com/teavamc/bugfix-reports/wiki/dubbo-PR-16716)
+- 2026-12-16 · [#16731 — Why an empty xDS directory was too early to read the error](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16731)
+- 2026-12-16 · [#16730 — Where a Dubbo MCP array lost its element type](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16730)
+- 2026-12-16 · [#16729 — A tool name outlived its Dubbo service](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16729)
+- 2026-12-15 · [#16721 — When a successful Triple request lost its trace](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16721)
+- 2026-12-15 · [#16716 — When one failed registry export breaks another registry's listener](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16716)

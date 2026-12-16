@@ -1,18 +1,16 @@
-[All reports](https://github.com/teavamc/bugfix-reports/wiki) · [Apache Dubbo](https://github.com/teavamc/bugfix-reports/wiki/dubbo)
+[All reports](https://github.com/teavamc/engineering-notes/wiki) · [Apache Dubbo](https://github.com/teavamc/engineering-notes/wiki/dubbo)
 
 # When one failed registry export breaks another registry's listener
 
-By [teavamc](https://github.com/teavamc/bugfix-reports)
-
-Apache Dubbo · 2026-12-15 · [PR #16716](https://github.com/apache/dubbo/pull/16716)
+[PR #16716](https://github.com/apache/dubbo/pull/16716) · Apache Dubbo · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 Registry A was still serving requests when registry B rejected registration for the same service. Rolling back B left A's exporter alive but removed the listener it needed for configuration changes. A's next override notification failed.
 
-**Review update · 15 December 2026.** I confirmed that [Raman's revision of #16714](https://github.com/apache/dubbo/commit/84bbf6326909e79ee7b757500612301b48325397) restored A's callback. Two concurrency tests still failed on both PRs. I added the tests and a [candidate fix to #16716](https://github.com/apache/dubbo/pull/16716/commits/10b206937fa657469350e4eac6a665e1ab8385c0). Both cases now pass locally. The PR remains a draft.
+**Review update · 15 December 2026.** I confirmed that [Raman's revision of #16714](https://github.com/apache/dubbo/commit/84bbf6326909e79ee7b757500612301b48325397) restored A's callback. Two concurrency tests still failed on both PRs. I added the tests and a [candidate fix to #16716](https://github.com/apache/dubbo/pull/16716/commits/10b206937fa657469350e4eac6a665e1ab8385c0). Both cases now pass locally. The PR was still a draft at that point.
 
 ## Before the fix
 
-![B's rollback removed A's listener and the next callback failed. Preserving the listener allowed the same callback to succeed.](https://raw.githubusercontent.com/teavamc/bugfix-reports/main/docs/figures/dubbo-16716.svg)
+![B's rollback removed A's listener and the next callback failed. Preserving the listener allowed the same callback to succeed.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/dubbo-16716.svg)
 
 *Figure 1. I invoked A's original callback before and after B failed. The right panel shows my first local experiment on #16714.*
 
@@ -90,3 +88,5 @@ I used JaCoCo 0.8.15 to classify changed executable lines against [base `90aab9b
 The missed line retries a lookup when the cached holder has been replaced or removed. The [Codecov comment](https://github.com/apache/dubbo/pull/16716#issuecomment-7703159069) still referred to `bd6da563` at the time of this update. The [new CI run](https://github.com/apache/dubbo/actions/runs/49474554114) was pending.
 
 I used registry doubles and intercepted `reExport` at the callback boundary. I did not run a live registry or a load test. [Raman's update](https://github.com/apache/dubbo/pull/16714#issuecomment-7724836835) also covers traffic draining, registration tracking and cleanup after subscription failure. I did not independently verify those paths. [#16714](https://github.com/apache/dubbo/pull/16714) and [#16716](https://github.com/apache/dubbo/pull/16716) remain separate proposals.
+
+**CI follow-up.** I reproduced the xDS assertion on an unchanged upstream checkout. [The investigation](https://teavamc.github.io/notes/dubbo-xds-line-141/) led to [a separate test fix in #16731](https://github.com/apache/dubbo/pull/16731).

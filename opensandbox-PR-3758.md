@@ -2,9 +2,7 @@
 
 # Graceful shutdown could leave a sandbox running after shrink
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-OpenSandbox · 2026-12-15 · [PR #3758](https://github.com/opensandbox-group/OpenSandbox/pull/3758)
+[PR #3758](https://github.com/opensandbox-group/OpenSandbox/pull/3758) · OpenSandbox · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 I saw one idle ID in the pool and two live sandboxes on the mock server. The pool had met its target even though the server still held both resources.
 

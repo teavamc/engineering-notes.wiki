@@ -2,9 +2,7 @@
 
 # A denied booking used up the weather lookup budget
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-Spring AI · 2026-12-15 · [PR #7627](https://github.com/spring-projects/spring-ai/pull/7627)
+[PR #7627](https://github.com/spring-projects/spring-ai/pull/7627) · Spring AI · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 I denied a flight booking and allowed a weather lookup. With one call available, the lookup worked only when both decisions arrived together.
 

@@ -2,9 +2,7 @@
 
 # How adding a request tag erased a tool error flag and its image
 
-By [teavamc](https://github.com/teavamc/engineering-notes)
-
-Spring AI · 2026-12-15 · [PR #7624](https://github.com/spring-projects/spring-ai/pull/7624)
+[PR #7624](https://github.com/spring-projects/spring-ai/pull/7624) · Spring AI · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
 I added a tag to a chat request and inspected the tool result that reached the model. The text still said `failed`, but the error flag had switched to `false` and the diagnostic image was gone. Both requests used the same simulated tool result. The change happened while copying the request.
 
