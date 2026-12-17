@@ -4,6 +4,7 @@ Notes on how agents discover tools, run tasks, and keep a working environment ac
 
 ## Engineering notes
 
+- [The joy of getting one Multica comment down to six buffers](https://github.com/teavamc/engineering-notes/wiki/multica-six-buffers)
 - [Why PostgreSQL filtered 995,000 rows to read 10,000 Multica messages](https://github.com/teavamc/engineering-notes/wiki/multica-cursor-and-unread) — I followed a chat cursor through a generic plan and counted how often the unread sidebar searched for a comment that could never match.
 - [Why a 55,602-byte Multica timeline allocated 15 MB](https://github.com/teavamc/engineering-notes/wiki/multica-timeline) — I doubled the output of 100 agent runs and checked which bytes reached Go before the issue timeline dropped them.
 - [How a 43-byte Dubbo reply broke initialize() in the MCP Java SDK](https://github.com/teavamc/engineering-notes/wiki/dubbo-mcp-ack)

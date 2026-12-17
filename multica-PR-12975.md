@@ -4,6 +4,8 @@
 
 [PR #12975](https://github.com/multica-ai/multica/pull/12975) · Multica · 2026-12-17 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
+**Merged on 2026-12-17** · [Multica main at `33c3600`](https://github.com/multica-ai/multica/commit/33c360001009f9b506b2adcf10f317fd92827332)
+
 I could double the output of every run without changing a byte of the timeline. Go still paid to decode it.
 
 ## Before the fix

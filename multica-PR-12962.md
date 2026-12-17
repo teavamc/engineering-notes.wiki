@@ -4,6 +4,8 @@
 
 [PR #12962](https://github.com/multica-ai/multica/pull/12962) · Multica · 2026-12-17 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
+**Merged on 2026-12-17** · [Multica main at `9e59a5e`](https://github.com/multica-ai/multica/commit/9e59a5eb8d3f9e65269ae02195710890b8bfdeb1)
+
 An unrelated private project could slow a sync page even when I could read every comment on it. The request held one of 16 catch-up slots while it waited.
 
 ## Before the fix

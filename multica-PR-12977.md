@@ -4,6 +4,8 @@
 
 [PR #12977](https://github.com/multica-ai/multica/pull/12977) · Multica · 2026-12-17 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
+**Merged on 2026-12-17** · [Multica main at `41f5968`](https://github.com/multica-ai/multica/commit/41f59689382ea9311bf4d168d89345038ee269ef)
+
 The sidebar returned 100 unread issues with empty comment links. I found 100 comment scans behind those empty links.
 
 ## Before the fix
