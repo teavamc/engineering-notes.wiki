@@ -4,6 +4,8 @@
 
 [PR #12964](https://github.com/multica-ai/multica/pull/12964) · Multica · 2026-12-17 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
+**Merged on 2026-12-17** · [Multica main at `6a386fc`](https://github.com/multica-ai/multica/commit/6a386fc890cc1ca04eed45e14e790464b70de22e)
+
 I needed 27 pages to read 2,030 threads. The internal comments API sent 52,030 summaries along the way.
 
 ## Before the fix

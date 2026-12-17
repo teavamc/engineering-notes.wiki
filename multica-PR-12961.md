@@ -4,6 +4,8 @@
 
 [PR #12961](https://github.com/multica-ai/multica/pull/12961) · Multica · 2026-12-17 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
+**Merged on 2026-12-17** · [Multica main at `15fff4c`](https://github.com/multica-ai/multica/commit/15fff4c7f44f6702a7f647122a031742b337c753)
+
 I made the latest 20 replies slower to read by enlarging only the 978 older replies outside the SQL result.
 
 ## Before the fix
