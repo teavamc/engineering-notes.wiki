@@ -4,6 +4,8 @@ Notes on how agents discover tools, run tasks, and keep a working environment ac
 
 ## Engineering notes
 
+- [Why PostgreSQL filtered 995,000 rows to read 10,000 Multica messages](https://github.com/teavamc/engineering-notes/wiki/multica-cursor-and-unread) — I followed a chat cursor through a generic plan and counted how often the unread sidebar searched for a comment that could never match.
+- [Why a 55,602-byte Multica timeline allocated 15 MB](https://github.com/teavamc/engineering-notes/wiki/multica-timeline) — I doubled the output of 100 agent runs and checked which bytes reached Go before the issue timeline dropped them.
 - [From LocalMCP to Dubbo: Can a local tool call a remote service?](https://github.com/teavamc/engineering-notes/wiki/dubbo-agent-tools) — I invoke a Spring-injected proxy across two JVMs and ask how much of an existing service an agent can reuse.
 - [How one blank line changed a Hermes lesson probe verdict](https://github.com/teavamc/engineering-notes/wiki/hermes-redundant-lessons) — I trace two missing calls and test how a repeated lesson can hide a regression.
 - [How a winning Hermes skill broke the next evaluation](https://github.com/teavamc/engineering-notes/wiki/hermes-lesson-probe-writeback) — I replay a winning rewrite and count what two lesson probes actually remove.
