@@ -13,6 +13,9 @@ I write about the systems I work on, the source code I read, and the questions I
 
 - [Why PostgreSQL filtered 995,000 rows to read 10,000 Multica messages](https://github.com/teavamc/engineering-notes/wiki/multica-cursor-and-unread)
 - [Why a 55,602-byte Multica timeline allocated 15 MB](https://github.com/teavamc/engineering-notes/wiki/multica-timeline)
+- [How a 43-byte Dubbo reply broke initialize() in the MCP Java SDK](https://github.com/teavamc/engineering-notes/wiki/dubbo-mcp-ack)
+- [Dubbo finished 20 tool calls. My HTTP/2 client got zero results.](https://github.com/teavamc/engineering-notes/wiki/dubbo-mcp-http2)
+- [Redis had already removed the sandbox ID. My Python code was still waiting.](https://github.com/teavamc/engineering-notes/wiki/opensandbox-redis-cancellation)
 - [From LocalMCP to Dubbo: Can a local tool call a remote service?](https://github.com/teavamc/engineering-notes/wiki/dubbo-agent-tools)
 - [How one blank line changed a Hermes lesson probe verdict](https://github.com/teavamc/engineering-notes/wiki/hermes-redundant-lessons)
 - [How a winning Hermes skill broke the next evaluation](https://github.com/teavamc/engineering-notes/wiki/hermes-lesson-probe-writeback)
