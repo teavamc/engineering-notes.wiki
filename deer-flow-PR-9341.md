@@ -4,6 +4,8 @@
 
 [PR #9345](https://github.com/bytedance/deer-flow/pull/9345) · DeerFlow · 2026-12-15 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
+**Merged on 2026-12-15** · [DeerFlow main at `50023f3`](https://github.com/bytedance/deer-flow/commit/50023f34fa8472450cd80ed470105a359b9234f2)
+
 I watched a direct-return status tool run eight times during automatic goal follow-ups. The current turn had produced no assistant text to evaluate.
 
 ## Before the fix
