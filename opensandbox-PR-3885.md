@@ -1,0 +1,35 @@
+[All reports](https://github.com/teavamc/engineering-notes/wiki) · [OpenSandbox](https://github.com/teavamc/engineering-notes/wiki/opensandbox)
+
+# An invalid readiness timeout still sent a resume request
+
+[PR #3885](https://github.com/opensandbox-group/OpenSandbox/pull/3885) · OpenSandbox · 2026-12-18 · By [teavamc](https://github.com/teavamc/engineering-notes)
+
+I saw the CLI ask for a fresh 60-second lifetime and then fail before the first endpoint lookup.
+
+## Before the fix
+
+![Zero readiness budget with a 60-second lifetime. Before the change, 1 resume POST.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/opensandbox-3885-before-760x184.svg)
+
+*Figure 1. Zero readiness budget with a 60-second lifetime — 1 resume POST.*
+
+## How I reproduced it
+
+I recorded a resume with a zero readiness budget and health checks disabled. I kept the lifetime at 60 seconds and repeated it with a five-second readiness budget.
+
+## Root cause
+
+The old path dispatched the POST and received 202 before rejecting the wait. Skipping the health probe still requires endpoint discovery.
+
+## After the fix
+
+I moved readiness validation ahead of dispatch in both Python modes and both JavaScript entry points. A valid wait still starts after acceptance.
+
+![Zero readiness budget with a 60-second lifetime. After the change, 0 resume POSTs.](https://raw.githubusercontent.com/teavamc/engineering-notes/main/docs/figures/opensandbox-3885-after-760x184.svg)
+
+*Figure 2. Zero readiness budget with a 60-second lifetime — 0 resume POSTs.*
+
+## Verification and limits
+
+The invalid invocation now reports INVALID_ARGUMENT locally. The five-second control made one POST and two GETs on both versions. Eight Python and four JavaScript regression cases used recording or loopback transports without a live restore.
+
+[Review the patch](https://github.com/opensandbox-group/OpenSandbox/pull/3885/files) · [PR revision 069b7da](https://github.com/opensandbox-group/OpenSandbox/pull/3885/commits/069b7da974fe13919fbb87855d9857902b848fdf)

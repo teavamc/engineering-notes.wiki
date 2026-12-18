@@ -6,6 +6,7 @@ An RPC framework for building and running Java microservices.
 
 [Upstream repository](https://github.com/apache/dubbo)
 
+- 2026-12-17 · [#16757 — A forking read spun before the RPC timeout could start](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16757)
 - 2026-12-17 · [#16752 — Two order IDs reached Dubbo but disappeared from the MCP reply](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16752)
 - 2026-12-17 · [#16750 — Twenty completed tool calls lost their HTTP/2 replies](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16750)
 - 2026-12-17 · [#16748 — A 43-byte acknowledgement blocked Java MCP initialization](https://github.com/teavamc/engineering-notes/wiki/dubbo-PR-16748)

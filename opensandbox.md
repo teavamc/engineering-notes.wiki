@@ -20,6 +20,14 @@ As agents run longer tasks, the interesting question is less whether a sandbox c
 
 ## Contribution reports
 
+- 2026-12-18 · [#3886 — A full update queue gave callers no retry delay](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3886)
+- 2026-12-18 · [#3885 — An invalid readiness timeout still sent a resume request](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3885)
+- 2026-12-18 · [#3884 — An empty chunked acknowledgement stopped JavaScript resume](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3884)
+- 2026-12-18 · [#3883 — A sub-millisecond endpoint lookup waited behind unrelated work](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3883)
+- 2026-12-18 · [#3882 — Interrupting a Kotlin drain removed two IDs without a DELETE](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3882)
+- 2026-12-18 · [#3881 — Graceful shutdown dropped a reaped sandbox before deletion](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3881)
+- 2026-12-18 · [#3880 — A Kotlin retry outlived its wake deadline](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3880)
+- 2026-12-18 · [#3879 — A valid Resuming filter failed to compile in Kotlin and Java](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3879)
 - 2026-12-15 · [#3758 — Graceful shutdown could leave a sandbox running after shrink](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3758)
 - 2026-12-15 · [#3753 — A cancelled cleanup left an empty pool and a live record](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3753)
 - 2026-12-15 · [#3752 — A sandbox state the CLI could display but could not filter](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3752)

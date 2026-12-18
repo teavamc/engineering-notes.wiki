@@ -4,7 +4,7 @@
 
 [PR #12998](https://github.com/multica-ai/multica/pull/12998) · Multica · 2026-12-17 · By [teavamc](https://github.com/teavamc/engineering-notes)
 
-**Open for review on 2026-12-17.**
+**Merged on 2026-12-17** · [Multica merge commit 63d8b17](https://github.com/multica-ai/multica/commit/63d8b17c8dee61ed4d0f32d7e3330d167668b7bc)
 
 The second page was getting slower even though the dropdown still had the same five choices.
 
