@@ -20,6 +20,10 @@ As agents run longer tasks, the interesting question is less whether a sandbox c
 
 ## Contribution reports
 
+- 2026-12-18 · [#3928 — A snapshot stayed in Creating after the operation finished](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3928)
+- 2026-12-18 · [#3927 — Where an exact Pod annotation disappears in BatchSandbox](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3927)
+- 2026-12-18 · [#3926 — Resume finished while the console still disabled Shell](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3926)
+- 2026-12-18 · [#3903 — An invalid readiness timeout still sent the resume request](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3903)
 - 2026-12-18 · [#3886 — A full update queue gave callers no retry delay](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3886)
 - 2026-12-18 · [#3885 — An invalid readiness timeout still sent a resume request](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3885)
 - 2026-12-18 · [#3884 — An empty chunked acknowledgement stopped JavaScript resume](https://github.com/teavamc/engineering-notes/wiki/opensandbox-PR-3884)
