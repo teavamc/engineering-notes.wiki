@@ -11,6 +11,7 @@ I write about the systems I work on, the source code I read, and the questions I
 
 ## [Agent Infra](https://github.com/teavamc/engineering-notes/wiki/agent-infra)
 
+- [AgentTeams and AgentScope in practice](https://github.com/teavamc/engineering-notes/wiki/agentteams-agentscope-harness)
 - [The joy of getting one Multica comment down to six buffers](https://github.com/teavamc/engineering-notes/wiki/multica-six-buffers)
 - [Why PostgreSQL filtered 995,000 rows to read 10,000 Multica messages](https://github.com/teavamc/engineering-notes/wiki/multica-cursor-and-unread)
 - [Why a 55,602-byte Multica timeline allocated 15 MB](https://github.com/teavamc/engineering-notes/wiki/multica-timeline)
